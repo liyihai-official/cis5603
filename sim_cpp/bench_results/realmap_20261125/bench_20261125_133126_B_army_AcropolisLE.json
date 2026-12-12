@@ -1,0 +1,4 @@
+{"label": "B_army_AcropolisLE", "reps": 3, "fixed": true, "colored": true, "results": [
+  {"case": "map_army", "n": 3200, "threads": 1, "ms_per_loop": 4.6047, "us_per_unit": 1.4390, "loops": 32, "reps": 3, "ms_min": 4.5102, "ms_max": 4.6382, "hash": "5bb0e6bdbed049f9"},
+  {"case": "map_army", "n": 3200, "threads": 16, "ms_per_loop": 1.8860, "us_per_unit": 0.5894, "loops": 32, "reps": 3, "ms_min": 1.8814, "ms_max": 2.1426, "hash": "5bb0e6bdbed049f9"}
+]}

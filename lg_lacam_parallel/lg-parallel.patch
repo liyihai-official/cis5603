@@ -1,0 +1,985 @@
+diff --git a/NOTES.md b/NOTES.md
+index 3a32659..7629515 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -56,15 +56,39 @@ profile-detail  lg_astar_ms: 4196.2 (88.7% of lg)  lg_table_update_ms: 535.0  lg
+ | random-64-64-10 | 1.2 s | 83.6% | 90.6% | 1.8% | 18.0 µs |
+ 
+ - 61% 的"规划"是智能体已在终点的捷径，不跑 A*。maze 上前 40% 的调用占了引导时间的 83%（每次 600–900 个 A*），最后 20% 的调用只占 2%（每次约 14 个）。
++- **Mac 实测（同一命令）**：总时间 3032 ms，引导构造 93.6%，其中 A* 占 94.2%（即总时间的 88%），PIBT 1.4%，每次 A* 12.6 µs；`sum_of_costs: 216886`、`makespan: 545` 与打补丁前一致。按 88% 可并行估算，4 线程上限约 2.9 倍，8 线程约 4.4 倍。
+ - `other` 在这台云主机上偏大：约 0.7 秒是回溯时整份拷贝各节点保存的引导路径（只有 `--lg_save` 可视化才用得到，`set_guide_paths` 从未被调用），约 0.3 秒是距离表（1000 个线程挤在 2 核上）。同样两段在 Mac 的日志里只有约 31 和 26 毫秒，所以 Mac 上引导构造的占比会更高。
+ 
+ ## 7. 验证
+ 
+ 同一命令、同一 seed，加计时前后的 `result.txt` 除 `comp_time` 一行外完全相同（比较的是完整解，不只是 `sum_of_costs` 和 `makespan`）。共 6 个算例：random-32-32-10 的 400 个智能体和 maze-128-128-10 的 1000 个（各有/无 `--lg`），room-64-64-8 和 random-64-64-10 的 1000 个（有 `--lg`）。原版连跑两次结果也相同，程序是确定性的。`ctest` 5 项全过，计时开销在噪声以内。
+ 
+-## 8. 并行前必须处理的四件事
++## 8. 分批并行版（已实现）
+ 
+-1. `Vertex::actions` 的原地打乱和共享的 `MT`：两个线程同时打乱同一个顶点会把邻接表写坏。需要改成线程内的局部副本加独立随机数。这也意味着并行版无法与原版逐位一致，只能保证"单线程、批大小 1"走原路径时一致。
+-2. `CLOSED` 和节点池要每个线程一份，并给节点池加越界检查。
+-3. 碰撞表的 `clearPath` / `enrollPath` 必须留在串行段；批内 A* 只读碰撞表。
+-4. `profiler.hpp` 的计数器不是线程安全的，并行后要按线程累计再合并。
++用法：`--lg_threads T --lg_batch B`。两者都为 1（默认）时走原来的串行代码，结果与原版完全一致。代码在 `lacam/src/local_guide_parallel.cpp`，入口 `LocalGuide::construct_batched`。
++
++做法：把需要跑 A* 的智能体按原顺序每 B 个切成一批。批内各自对**同一份**碰撞表做 A*（只读，可多线程），用 `exclude_agent` 忽略自己的旧路径，批内同伴看到的是彼此的旧路径；全批算完后在主线程按顺序把旧路径换成新路径。已在终点的智能体不进批，直接处理。B=1 时语义与原循环相同。
++
++第 2、4 节列出的四个障碍的处理：
++
++1. 邻接表原地打乱和共享随机数：每次搜索从不会被打乱的 `neighbor` 建一份局部列表，用自己的随机数（由 seed、调用次数、细化轮次、智能体编号决定）打乱。因此**结果只取决于批大小，与线程数和调度无关**，但与原版不逐位相同。
++2. `CLOSED`、节点池、堆：每个线程一份；节点池按需增长（原串行路径也补了越界检查）。
++3. 碰撞表的 `clearPath` / `enrollPath`：只在主线程的提交阶段执行。
++4. 计时计数器：每线程累计，汇合后再并入 `PROF`。
++
++线程池是常驻的（T-1 个工作线程加主线程），线程用原子计数器逐个领取智能体；批内搜索数少于 `--lg_min_parallel`（默认 16）时直接在主线程算，所以 B 小于 16 不会真正并行。
++
++验证：(1) 默认参数下 6 个算例的完整解与原版相同；(2) 同一批大小下 1、2、4 线程的完整解相同（3 张地图 × 批大小 16、64）；(3) ThreadSanitizer 下 6 种配置（含 `--gg`、`--lg_collision_sort`、`--lg_k_step_update`、细化 2 轮）无数据竞争告警；(4) 新增单元测试 `tests/test_local_guide_parallel.cpp`，`ctest` 6 项全过。
++
++初步结果（2 核云主机，1000 个智能体，窗口 20；maze 和 random 各 5 个场景，room 3 个）：
++
++| 地图 | 批大小 | 2 线程相对原版 | 2 线程相对同批 1 线程 | 代价相对原版 |
++|---|---|---|---|---|
++| maze-128-128-10 | 16 / 64 / 256 | 1.46 / 1.50 / 1.53 | 1.48 / 1.54 / 1.61 | +0.1% / +0.6% / +6.4% |
++| random-64-64-10 | 16 / 64 / 256 | 1.46 / 1.46 / 1.39 | 1.44 / 1.44 / 1.51 | +0.5% / +1.1% / +5.0% |
++| room-64-64-8 | 16 / 64 | 1.83 / 1.97 | 1.78 / 1.83 | -3.6% / +4.5% |
++
++- "相对同批 1 线程"是纯并行加速（两边做的是同一份计算）；"相对原版"还混入了分批导致搜索过程不同的影响。
++- 批越大解越差：整队一批（B=1000）时 maze 的代价高出 34%（完全不用引导时高出约 61%）。16 到 64 是合理范围。
++- 单线程下分批路径与原路径一样快（每次 A* 的耗时相同）。
++- 复现实验：`python3 scripts/bench_lg_parallel.py --maps maze-128-128-10 room-64-64-8 random-64-64-10 --scens 1 2 3 4 5 --threads 1 2 4 8 --batches 16 64 256`，结果写入 CSV 并打印汇总表。
+diff --git a/lacam/include/local_guide.hpp b/lacam/include/local_guide.hpp
+index 3ec9b92..1ff70dd 100644
+--- a/lacam/include/local_guide.hpp
++++ b/lacam/include/local_guide.hpp
+@@ -3,6 +3,8 @@
+  */
+ 
+ #pragma once
++#include <cstdint>
++
+ #include "collision_table.hpp"
+ #include "dist_table.hpp"
+ #include "global_guide.hpp"
+@@ -32,6 +34,9 @@ using WSPPNodes = std::vector<WSPPNode*>;
+ using LocalHeuristic = int;
+ 
+ // Define window size update determination types
++// thread pool and per-thread scratch memory, see local_guide_parallel.cpp
++struct LGParallel;
++
+ enum class WindowUpdateType {
+   ACCESS_COUNT,  // Access count based
+   OCCUPANCY,     // Occupancy rate based
+@@ -74,6 +79,13 @@ struct LocalGuide {
+       ENABLE_K_STEP_UPDATE;    // Enable/disable k-step local guidance update
+   static int K_STEP_INTERVAL;  // k-step update interval
+   static bool SAVE;            // save guidance information for visualizer
++
++  // batched / multi-threaded guidance construction.
++  // NUM_THREADS == 1 && BATCH_SIZE == 1 (default) runs the original serial
++  // code path, bit-identical to the unmodified solver.
++  static int NUM_THREADS;   // threads used for the per-agent A* (incl. caller)
++  static int BATCH_SIZE;    // agents planned against the same table snapshot
++  static int MIN_PARALLEL;  // smaller batches are planned on the caller thread
+   // guidance
+   GlobalGuide* global_guide;
+ 
+@@ -108,4 +120,11 @@ struct LocalGuide {
+ 
+   // Helper function for k-step update determination
+   bool should_update_guide_path(int agent_id);
++
++  // batched / multi-threaded variant of construct()
++  const uint64_t rng_salt;  // derived from the seed
++  uint64_t construct_cnt;   // number of batched construct() calls so far
++  LGParallel* par;          // created on first use
++  void construct_batched(const Config& Q_from, const std::vector<int>& order);
++  void destroy_parallel();
+ };
+diff --git a/lacam/include/profiler.hpp b/lacam/include/profiler.hpp
+index 3dec632..cc507b9 100644
+--- a/lacam/include/profiler.hpp
++++ b/lacam/include/profiler.hpp
+@@ -21,7 +21,10 @@ struct Profiler {
+ 
+   // accumulated time [ns]
+   int64_t lg_construct_ns = 0;  // LocalGuide::construct, whole call
+-  int64_t lg_plan_ns = 0;       // per-agent windowed space-time A* (subset)
++  int64_t lg_plan_ns = 0;       // per-agent windowed space-time A* (subset),
++                                // wall time on the search thread
++  int64_t lg_plan_cpu_ns = 0;   // same, summed over worker threads (batched
++                                // path only; 0 on the original serial path)
+   int64_t lg_snapshot_ns = 0;   // copying guide paths into HNode
+   int64_t pibt_ns = 0;          // PIBT::set_new_config
+   int64_t solve_ns = 0;         // LaCAM::solve, whole call
+@@ -33,6 +36,12 @@ struct Profiler {
+   int64_t lg_nodes = 0;          // A* nodes generated, total
+   int64_t lg_nodes_max = 0;      // A* nodes generated, max of a single search
+   int64_t pibt_calls = 0;
++  int64_t lg_batches = 0;           // batched path: batches planned
++  int64_t lg_batches_parallel = 0;  // of which: dispatched to the thread pool
++
++  // configuration, echoed in the output (set by main)
++  int lg_threads = 1;
++  int lg_batch = 1;
+ 
+   static int64_t since(const Clock::time_point t0)
+   {
+@@ -71,10 +80,14 @@ struct Profiler {
+        << "\tother_ms: " << other << " (" << pct(other, comp_time_ms) << "%)"
+        << "\tlg_calls: " << lg_calls << "\tus_per_agent_plan: "
+        << std::setprecision(2)
+-       << (lg_plans > 0 ? lg_construct_ns / 1e3 / lg_plans : 0.0) << "\n";
++       << (lg_plans > 0 ? lg_construct_ns / 1e3 / lg_plans : 0.0)
++       << "\tlg_threads: " << lg_threads << "\tlg_batch: " << lg_batch
++       << "\n";
+ 
+     if (verbose >= 2) {
+       const double plan = ms(lg_plan_ns);
++      // CPU time spent in A*; equals the wall time on the serial path
++      const int64_t cpu_ns = lg_plan_cpu_ns > 0 ? lg_plan_cpu_ns : lg_plan_ns;
+       os << "profile-detail\tlg_astar_ms: " << std::setprecision(1) << plan
+          << " (" << pct(plan, lg) << "% of lg)"
+          << "\tlg_table_update_ms: " << lg - plan
+@@ -82,11 +95,13 @@ struct Profiler {
+          << "\tsolve_ms: " << ms(solve_ns) << "\tagent_plans: " << lg_plans
+          << " (at_goal: " << lg_plans_at_goal << ")"
+          << "\tus_per_astar: " << std::setprecision(2)
+-         << (searches > 0 ? lg_plan_ns / 1e3 / searches : 0.0)
++         << (searches > 0 ? cpu_ns / 1e3 / searches : 0.0)
+          << "\tnodes_per_astar: " << std::setprecision(1)
+          << (searches > 0 ? (double)lg_nodes / searches : 0.0)
+          << " (max " << lg_nodes_max << ")"
+-         << "\tpibt_calls: " << pibt_calls << "\n";
++         << "\tpibt_calls: " << pibt_calls
++         << "\tastar_cpu_ms: " << ms(cpu_ns) << "\tbatches: " << lg_batches
++         << " (parallel: " << lg_batches_parallel << ")\n";
+     }
+     std::cout << os.str() << std::flush;
+   }
+diff --git a/lacam/src/local_guide.cpp b/lacam/src/local_guide.cpp
+index 756ec78..b626f44 100644
+--- a/lacam/src/local_guide.cpp
++++ b/lacam/src/local_guide.cpp
+@@ -22,6 +22,9 @@ bool LocalGuide::ENABLE_COLLISION_SORT = false;
+ bool LocalGuide::ENABLE_K_STEP_UPDATE = false;
+ int LocalGuide::K_STEP_INTERVAL = 3;
+ bool LocalGuide::SAVE = false;
++int LocalGuide::NUM_THREADS = 1;
++int LocalGuide::BATCH_SIZE = 1;
++int LocalGuide::MIN_PARALLEL = 16;
+ 
+ // Functions for coordinate transformation
+ inline int get_x(int k, const Graph* G) { return k % G->width; }
+@@ -42,7 +45,10 @@ LocalGuide::LocalGuide(const Instance* _ins, DistTable* _D, int seed,
+       Q_to(N, nullptr),
+       global_guide(gg),
+       cached_collision_costs(N, 0.0f),  // Initialize collision cost cache to 0
+-      step_counters(N, 0)  // Initialize step counters for k-step to 0
++      step_counters(N, 0),  // Initialize step counters for k-step to 0
++      rng_salt(static_cast<uint64_t>(seed)),
++      construct_cnt(0),
++      par(nullptr)
+ {
+   for (auto k = 0; k < 10000; ++k) wspp_nodes.push_back(new WSPPNode());
+   clear_history();
+@@ -50,6 +56,7 @@ LocalGuide::LocalGuide(const Instance* _ins, DistTable* _D, int seed,
+ 
+ LocalGuide::~LocalGuide()
+ {
++  destroy_parallel();
+   for (auto&& n : wspp_nodes)
+     if (n != nullptr) delete n;
+ }
+@@ -129,6 +136,13 @@ void LocalGuide::construct(const Config& Q_from, const std::vector<int>& order)
+   ++PROF.lg_calls;
+   const Profiler::Scope prof_construct(PROF.lg_construct_ns);
+ 
++  // batched / multi-threaded variant; the code below is the original
++  // serial path and is used when both parameters are 1 (default)
++  if (NUM_THREADS > 1 || BATCH_SIZE > 1) {
++    construct_batched(Q_from, order);
++    return;
++  }
++
+   auto cmp = [&](WSPPNode* a, WSPPNode* b) {
+     if (a->f != b->f) return a->f > b->f;
+     if (a->g != b->g) return a->g < b->g;
+@@ -137,6 +151,10 @@ void LocalGuide::construct(const Config& Q_from, const std::vector<int>& order)
+ 
+   thread_local int wspp_node_idx = 0;  // Changed to thread-local variable
+   auto get_node = [&](const int who, Vertex* where, WSPPNode* parent) {
++    // the pool was fixed at 10000 nodes with no bounds check; grow on demand
++    // (no effect on the search while the pool is large enough)
++    if (wspp_node_idx >= static_cast<int>(wspp_nodes.size()))
++      wspp_nodes.push_back(new WSPPNode());
+     auto n = wspp_nodes[wspp_node_idx];
+     n->when = (parent == nullptr) ? 0 : parent->when + 1;
+     n->where = where;
+diff --git a/lacam/src/local_guide_parallel.cpp b/lacam/src/local_guide_parallel.cpp
+new file mode 100644
+index 0000000..452c175
+--- /dev/null
++++ b/lacam/src/local_guide_parallel.cpp
+@@ -0,0 +1,496 @@
++/*
++ * Batched, multi-threaded construction of the local guidance.
++ *
++ * The original LocalGuide::construct() plans the agents one by one
++ * (Gauss-Seidel): each windowed space-time A* sees the guide paths that
++ * were just planned for the agents before it.
++ *
++ * Here the agents that need a search are cut, in the same order, into
++ * batches of BATCH_SIZE:
++ *
++ *   1. plan    all agents of the batch run their A* against the SAME
++ *              collision table (read only), possibly on several threads.
++ *              An agent ignores its own old path via `exclude_agent`;
++ *              batch-mates are seen with their OLD paths.
++ *   2. commit  serially, in batch order: remove the old path from the
++ *              table, install the new one.
++ *
++ * BATCH_SIZE == 1 gives the semantics of the original loop. A larger batch
++ * means more work per parallel region but staler information inside it.
++ *
++ * Determinism: every search draws its tie-breaking randomness from its own
++ * generator, seeded by (seed, construct call, refine iteration, agent).
++ * The result therefore depends on the batch size but NOT on the number of
++ * threads or on scheduling. It differs from the original serial code, which
++ * shares one generator across agents and shuffles the adjacency lists of the
++ * graph in place (neither can be done from several threads).
++ */
++#include <atomic>
++#include <condition_variable>
++#include <cstdint>
++#include <memory>
++#include <mutex>
++#include <thread>
++
++#include "../include/local_guide.hpp"
++#include "../include/profiler.hpp"
++
++namespace
++{
++using Clock = std::chrono::steady_clock;
++
++inline void cpu_relax()
++{
++#if defined(__x86_64__) || defined(__i386__)
++  __builtin_ia32_pause();
++#elif defined(__aarch64__) || defined(__arm__)
++  __asm__ __volatile__("yield");
++#endif
++}
++
++// spin for a short while before blocking: consecutive batches are separated
++// by a few tens of microseconds of serial work, shorter than a futex wake-up
++constexpr int64_t SPIN_NS = 100 * 1000;
++
++template <typename Pred>
++inline bool spin_until(Pred &&done)
++{
++  const auto t0 = Clock::now();
++  for (;;) {
++    for (int k = 0; k < 64; ++k) {
++      if (done()) return true;
++      cpu_relax();
++    }
++    if (Profiler::since(t0) > SPIN_NS) return done();
++  }
++}
++
++// splitmix64 finalizer
++inline uint64_t mix64(uint64_t z)
++{
++  z += 0x9E3779B97F4A7C15ULL;
++  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
++  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
++  return z ^ (z >> 31);
++}
++
++// per-thread scratch memory for the windowed space-time A*
++struct Scratch {
++  static constexpr int CHUNK_BITS = 12;
++  static constexpr int CHUNK = 1 << CHUNK_BITS;
++
++  char pad_front[64];  // keep the hot fields of different threads apart
++
++  std::vector<WSPPNodes> closed;                  // [time][vertex-id]
++  std::vector<std::pair<int, int>> closed_idx;    // entries to reset
++  std::vector<std::unique_ptr<WSPPNode[]>> pool;  // node pool, grows on demand
++  WSPPNodes open;                                 // binary heap
++
++  // statistics, merged into PROF by the search thread after the join
++  int64_t plan_ns = 0;
++  int64_t searches = 0;
++  int64_t nodes = 0;
++  int64_t nodes_max = 0;
++
++  char pad_back[64];
++
++  Scratch(const int window, const int V_size)
++      : closed(window, WSPPNodes(V_size, nullptr))
++  {
++    pool.emplace_back(new WSPPNode[CHUNK]);
++    open.reserve(1024);
++    closed_idx.reserve(1024);
++  }
++
++  inline WSPPNode *node(const int idx)
++  {
++    const size_t c = static_cast<size_t>(idx) >> CHUNK_BITS;
++    if (c >= pool.size()) pool.emplace_back(new WSPPNode[CHUNK]);
++    return &pool[c][idx & (CHUNK - 1)];
++  }
++};
++
++// minimal fork-join pool: run(f) executes f(tid) once on every worker
++// (tid = 1..n) and on the caller (tid = 0), and returns when all are done
++struct Pool {
++  using Fn = void (*)(void *ctx, int tid);
++
++  std::vector<std::thread> workers;
++  std::mutex mtx;
++  std::condition_variable cv_work, cv_done;
++  Fn fn = nullptr;                    // guarded by mtx
++  void *ctx = nullptr;                // guarded by mtx
++  uint64_t generation = 0;            // guarded by mtx
++  bool stop = false;                  // guarded by mtx
++  std::atomic<uint64_t> gen_hint{0};  // lock-free copy of generation
++  std::atomic<int> pending{0};        // workers still inside the current job
++
++  explicit Pool(const int n_workers)
++  {
++    for (int k = 0; k < n_workers; ++k)
++      workers.emplace_back([this, k] { loop(k + 1); });
++  }
++
++  ~Pool()
++  {
++    {
++      std::lock_guard<std::mutex> lk(mtx);
++      stop = true;
++    }
++    cv_work.notify_all();
++    for (auto &t : workers) t.join();
++  }
++
++  void loop(const int tid)
++  {
++    uint64_t seen = 0;
++    for (;;) {
++      spin_until([&] {
++        return gen_hint.load(std::memory_order_relaxed) != seen;
++      });
++      Fn f;
++      void *c;
++      {
++        std::unique_lock<std::mutex> lk(mtx);
++        cv_work.wait(lk, [&] { return stop || generation != seen; });
++        if (stop) return;
++        seen = generation;
++        f = fn;
++        c = ctx;
++      }
++      f(c, tid);
++      if (pending.fetch_sub(1, std::memory_order_acq_rel) == 1) {
++        // take the lock so that the notification cannot slip in between the
++        // caller's predicate check and its wait
++        std::lock_guard<std::mutex> lk(mtx);
++        cv_done.notify_one();
++      }
++    }
++  }
++
++  void run(const Fn f, void *c)
++  {
++    {
++      std::lock_guard<std::mutex> lk(mtx);
++      fn = f;
++      ctx = c;
++      pending.store(static_cast<int>(workers.size()),
++                    std::memory_order_release);
++      ++generation;
++      gen_hint.store(generation, std::memory_order_release);
++    }
++    cv_work.notify_all();
++    f(c, 0);
++    const auto done = [&] {
++      return pending.load(std::memory_order_acquire) == 0;
++    };
++    if (!spin_until(done)) {
++      std::unique_lock<std::mutex> lk(mtx);
++      cv_done.wait(lk, done);
++    }
++  }
++};
++}  // namespace
++
++struct LGParallel {
++  std::vector<std::unique_ptr<Scratch>> scratch;  // one per thread
++  std::unique_ptr<Pool> pool;                     // nullptr with one thread
++  std::vector<Path> new_paths;  // results of the current batch, [agent]
++  std::vector<int> batch;       // agents of the current batch
++  std::vector<int> seq;         // processing order of the current iteration
++
++  LGParallel(const int threads, const int N, const int window,
++             const int V_size)
++      : new_paths(N, Path(window, nullptr))
++  {
++    for (int k = 0; k < threads; ++k)
++      scratch.emplace_back(new Scratch(window, V_size));
++    if (threads > 1) pool.reset(new Pool(threads - 1));
++    batch.reserve(N);
++    seq.reserve(N);
++  }
++};
++
++namespace
++{
++// windowed space-time A* for agent-i with soft collisions.
++// Reads:  Q_from, goals, distance table, collision table, global guide
++// Writes: par.new_paths[i], lg.cached_collision_costs[i], scratch S
++// The search itself mirrors `update_guide_path` in local_guide.cpp.
++void plan_agent(LocalGuide &lg, LGParallel &par, Scratch &S, const int i,
++                const Config &Q_from, const uint64_t salt)
++{
++  const auto t0 = Clock::now();
++  const int WINDOW = LocalGuide::WINDOW;
++  const float COLLISION_COST = LocalGuide::COLLISION_COST;
++  const float COLLISION_COST_ORDER = LocalGuide::COLLISION_COST_ORDER;
++  Vertex *const goal = lg.ins->goals[i];
++  auto &path = par.new_paths[i];
++
++  // private generator of this search
++  uint64_t rng = mix64(salt ^ (0xD1B54A32D192ED03ULL * (uint64_t)(i + 1)));
++
++  const auto cmp = [](const WSPPNode *a, const WSPPNode *b) {
++    if (a->f != b->f) return a->f > b->f;
++    if (a->g != b->g) return a->g < b->g;
++    return false;
++  };
++
++  int node_idx = 0;
++  const auto get_node = [&](Vertex *where, WSPPNode *parent) {
++    auto n = S.node(node_idx++);
++    n->when = (parent == nullptr) ? 0 : parent->when + 1;
++    n->where = where;
++    n->parent = parent;
++
++    // g-value; the agent's own (old) path is excluded from the count
++    auto collision = 0;
++    if (parent != nullptr) {
++      collision =
++          lg.CT.getCollisionCost(parent->where, where, parent->when, i);
++    }
++    n->g = (parent == nullptr) ? 0 : parent->g + 1;
++    if (collision >= 1)
++      n->g += COLLISION_COST + collision * COLLISION_COST_ORDER;
++
++    n->h = lg.D->get(i, where);
++
++    // per-agent lazy table: only this search touches row i
++    auto &&gg_h = lg.global_guide->get(i, where);
++    n->h += gg_h.first * LocalGuide::GLOBAL_GUIDE_FIRST_ORDER +
++            gg_h.second * LocalGuide::GLOBAL_GUIDE_SECOND_ORDER;
++
++    n->f = n->g + n->h;
++    return n;
++  };
++
++  auto &OPEN = S.open;
++  OPEN.clear();
++  S.closed_idx.clear();
++
++  OPEN.push_back(get_node(Q_from[i], nullptr));
++
++  bool found = false;
++  while (!OPEN.empty()) {
++    // minimum node
++    std::pop_heap(OPEN.begin(), OPEN.end(), cmp);
++    auto n = OPEN.back();
++    OPEN.pop_back();
++
++    // check closed
++    if (S.closed[n->when][n->where->id] != nullptr) continue;
++    S.closed[n->when][n->where->id] = n;
++    S.closed_idx.emplace_back(n->when, n->where->id);
++
++    // check goal condition or time limit
++    if (n->where == goal || n->when == WINDOW - 1) {
++      float total_collision_cost = 0;
++      auto temp_n = n;
++      while (temp_n != nullptr) {
++        path[temp_n->when] = temp_n->where;
++        if (temp_n->parent != nullptr) {
++          auto collision = lg.CT.getCollisionCost(
++              temp_n->parent->where, temp_n->where, temp_n->parent->when, i);
++          if (collision >= 1) {
++            total_collision_cost +=
++                COLLISION_COST + collision * COLLISION_COST_ORDER;
++          }
++        }
++        temp_n = temp_n->parent;
++      }
++      // fill remaining time steps with goal (when goal is reached)
++      if (n->where == goal) {
++        for (int t = n->when + 1; t < WINDOW; ++t) path[t] = goal;
++      }
++      lg.cached_collision_costs[i] = total_collision_cost;
++      found = true;
++      break;
++    }
++
++    // expand, in random order. The original shuffles Vertex::actions in
++    // place, which is shared by all agents (and by LaCAM's low-level search).
++    // Build a private list instead, from `neighbor`, which is never
++    // reordered, so the result does not depend on earlier shuffles.
++    Vertex *C[8];
++    int K = 0;
++    for (auto v : n->where->neighbor) {
++      if (K < 7) C[K++] = v;
++    }
++    C[K++] = n->where;  // stay
++    for (int k = K - 1; k > 0; --k) {
++      rng = mix64(rng);
++      std::swap(C[k], C[rng % static_cast<uint64_t>(k + 1)]);
++    }
++    const auto t = n->when + 1;
++    for (int k = 0; k < K; ++k) {
++      if (S.closed[t][C[k]->id] != nullptr) continue;
++      OPEN.push_back(get_node(C[k], n));
++      std::push_heap(OPEN.begin(), OPEN.end(), cmp);
++    }
++  }
++
++  if (!found) {
++    // not supposed to happen: waiting in place is always possible
++    for (auto t = 0; t < WINDOW; ++t) path[t] = Q_from[i];
++    lg.cached_collision_costs[i] = 0.0f;
++  }
++
++  // clear CLOSED
++  for (auto &&st : S.closed_idx) S.closed[st.first][st.second] = nullptr;
++
++  // statistics
++  ++S.searches;
++  S.nodes += node_idx;
++  if (node_idx > S.nodes_max) S.nodes_max = node_idx;
++  S.plan_ns += Profiler::since(t0);
++}
++
++struct BatchJob {
++  LocalGuide *lg;
++  LGParallel *par;
++  const Config *Q_from;
++  uint64_t salt;
++  int n;
++  std::atomic<int> next{0};
++};
++
++// executed by every participating thread: grab agents until none are left
++void run_batch(void *ctx, const int tid)
++{
++  auto job = static_cast<BatchJob *>(ctx);
++  auto &S = *job->par->scratch[tid];
++  for (;;) {
++    const int k = job->next.fetch_add(1, std::memory_order_relaxed);
++    if (k >= job->n) break;
++    plan_agent(*job->lg, *job->par, S, job->par->batch[k], *job->Q_from,
++               job->salt);
++  }
++}
++}  // namespace
++
++void LocalGuide::destroy_parallel()
++{
++  delete par;
++  par = nullptr;
++}
++
++void LocalGuide::construct_batched(const Config &Q_from,
++                                   const std::vector<int> &order)
++{
++  if (par == nullptr)
++    par = new LGParallel(std::max(1, NUM_THREADS), N, WINDOW, V_size);
++  ++construct_cnt;
++  const int B = std::max(1, BATCH_SIZE);
++  auto &batch = par->batch;
++  batch.clear();
++
++  // create initial candidate (skip when NUM_REFINE=0); same as the original
++  if (NUM_REFINE != 0) {
++    for (auto i = 0; i < N; ++i) {
++      if (guide_paths[i].size() <= 1) continue;
++      if (Q_from[i] != guide_paths[i][1]) continue;
++      for (auto t = 0; t < WINDOW - 1; ++t) {
++        guide_paths[i][t] = guide_paths[i][t + 1];
++      }
++      CT.enrollPath(i, guide_paths[i]);
++    }
++  }
++
++  // plan the pending batch, then commit it
++  const auto flush = [&](const uint64_t salt) {
++    if (batch.empty()) return;
++
++    // 1. plan: the collision table is read-only until the join
++    const auto t0 = Clock::now();
++    BatchJob job;
++    job.lg = this;
++    job.par = par;
++    job.Q_from = &Q_from;
++    job.salt = salt;
++    job.n = static_cast<int>(batch.size());
++    if (par->pool != nullptr && job.n >= MIN_PARALLEL) {
++      par->pool->run(run_batch, &job);
++      ++PROF.lg_batches_parallel;
++    } else {
++      run_batch(&job, 0);
++    }
++    PROF.lg_plan_ns += Profiler::since(t0);
++    ++PROF.lg_batches;
++
++    // 2. commit, serially and in batch order
++    for (const auto i : batch) {
++      CT.clearPath(i, guide_paths[i]);
++      guide_paths[i].swap(par->new_paths[i]);
++      CT.enrollPath(i, guide_paths[i]);
++    }
++    batch.clear();
++  };
++
++  // Reference trajectory improvement
++  const int refine_iterations = (NUM_REFINE == 0) ? 1 : NUM_REFINE;
++  for (auto k = 0; k < refine_iterations; ++k) {
++    const uint64_t salt =
++        mix64(mix64(rng_salt) ^ mix64(construct_cnt * 64 + k));
++
++    // processing order
++    auto &seq = par->seq;
++    seq.clear();
++    if (ENABLE_COLLISION_SORT) {
++      // by collision cost (high to low), as in the original
++      std::vector<std::pair<float, int>> collision_costs;
++      for (auto _i = 0; _i < N; ++_i) {
++        const auto i = order[_i];
++        collision_costs.push_back({cached_collision_costs[i], i});
++      }
++      std::sort(
++          collision_costs.begin(), collision_costs.end(),
++          [](const std::pair<float, int> &a, const std::pair<float, int> &b) {
++            return a.first > b.first;
++          });
++      for (const auto &cost_agent : collision_costs)
++        seq.push_back(cost_agent.second);
++    } else {
++      seq.assign(order.begin(), order.end());
++    }
++
++    for (const auto i : seq) {
++      Q_to[i] = nullptr;
++      // k-step optimization: only update guide path if needed
++      const bool update = should_update_guide_path(i);
++
++      if (update && Q_from[i] != ins->goals[i]) {
++        // needs a search: defer to the batch
++        batch.push_back(i);
++        if (static_cast<int>(batch.size()) >= B) flush(salt);
++        continue;
++      }
++
++      // no search needed: handle right away
++      CT.clearPath(i, guide_paths[i]);
++      if (update) {
++        // special case: already at the goal
++        for (auto t = 0; t < WINDOW; ++t) guide_paths[i][t] = Q_from[i];
++        cached_collision_costs[i] = 0.0f;
++        ++PROF.lg_plans;
++        ++PROF.lg_plans_at_goal;
++      }
++      CT.enrollPath(i, guide_paths[i]);
++    }
++    flush(salt);
++  }
++
++  // post processing
++  for (int i = 0; i < N; ++i) {
++    Q_to[i] = guide_paths[i][1];
++    CT.clearPath(i, guide_paths[i]);
++  }
++
++  // merge the per-thread statistics (no worker is running here)
++  for (auto &s : par->scratch) {
++    PROF.lg_plan_cpu_ns += s->plan_ns;
++    PROF.lg_plans += s->searches;
++    PROF.lg_nodes += s->nodes;
++    if (s->nodes_max > PROF.lg_nodes_max) PROF.lg_nodes_max = s->nodes_max;
++    s->plan_ns = s->searches = s->nodes = 0;
++  }
++}
+diff --git a/main.cpp b/main.cpp
+index cad24c3..c0e2006 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -72,6 +72,20 @@ int main(int argc, char *argv[])
+       .help("k-step update interval (number of steps between guide updates)")
+       .scan<'d', int>()
+       .default_value(3);
++  program.add_argument("--lg_threads")
++      .help("threads for local guidance construction (1: no thread pool)")
++      .scan<'d', int>()
++      .default_value(1);
++  program.add_argument("--lg_batch")
++      .help(
++          "agents whose guide paths are planned against the same collision "
++          "table snapshot (1 with --lg_threads 1: original serial code)")
++      .scan<'d', int>()
++      .default_value(1);
++  program.add_argument("--lg_min_parallel")
++      .help("batches with fewer searches run on the calling thread")
++      .scan<'d', int>()
++      .default_value(16);
+   program.add_argument("--lg_save")
+       .default_value(false)
+       .implicit_value(true)
+@@ -123,6 +137,11 @@ int main(int argc, char *argv[])
+   LocalGuide::ENABLE_K_STEP_UPDATE = program.get<bool>("lg_k_step_update");
+   LocalGuide::K_STEP_INTERVAL = program.get<int>("lg_k_step_interval");
+   LocalGuide::SAVE = program.get<bool>("lg_save");
++  LocalGuide::NUM_THREADS = std::max(1, program.get<int>("lg_threads"));
++  LocalGuide::BATCH_SIZE = std::max(1, program.get<int>("lg_batch"));
++  LocalGuide::MIN_PARALLEL = std::max(1, program.get<int>("lg_min_parallel"));
++  PROF.lg_threads = LocalGuide::NUM_THREADS;
++  PROF.lg_batch = LocalGuide::BATCH_SIZE;
+ 
+   // global guide
+   GlobalGuide::ON = program.get<bool>("gg");
+diff --git a/scripts/bench_lg_parallel.py b/scripts/bench_lg_parallel.py
+new file mode 100644
+index 0000000..ba760b9
+--- /dev/null
++++ b/scripts/bench_lg_parallel.py
+@@ -0,0 +1,166 @@
++#!/usr/bin/env python3
++"""Benchmark the batched / multi-threaded local guidance construction.
++
++For every (map, scenario) it runs the original serial code (threads=1,
++batch=1) and then each requested (threads, batch) pair, one run at a time,
++and writes one CSV row per run. A summary table is printed at the end, with
++per-scenario ratios averaged over scenarios:
++
++  vs_orig   original time / this time. Mixes two effects: threads, and the
++            different search a batch size > 1 leads to.
++  vs_1thr   time with 1 thread and the SAME batch size / this time. The work
++            is identical (results do not depend on the thread count), so this
++            is the pure parallel speed-up. Needs 1 in --threads.
++  soc/orig  sum-of-costs relative to the original (lower is better).
++
++Only the Python standard library is needed.
++
++example:
++  python3 scripts/bench_lg_parallel.py \
++      --maps maze-128-128-10 room-64-64-8 random-64-64-10 \
++      --scens 1 2 3 --agents 1000 --threads 1 2 4 8 --batches 16 64 256
++"""
++import argparse
++import csv
++import re
++import statistics
++import subprocess
++import sys
++from collections import defaultdict
++from pathlib import Path
++
++FIELDS = {
++    "comp_time_ms": r"comp_time_ms: (\d+)",
++    "makespan": r"makespan: (\d+)",
++    "sum_of_costs": r"sum_of_costs: (\d+)",
++    "soc_lb": r"sum_of_costs: \d+ \(lb=(\d+)",
++    "lg_construct_ms": r"lg_construct_ms: ([\d.]+)",
++    "pibt_ms": r"pibt_ms: ([\d.]+)",
++    "other_ms": r"other_ms: ([\d.]+)",
++    "lg_astar_ms": r"lg_astar_ms: ([\d.]+)",
++    "astar_cpu_ms": r"astar_cpu_ms: ([\d.]+)",
++    "lg_table_update_ms": r"lg_table_update_ms: ([\d.]+)",
++    "batches": r"batches: (\d+)",
++    "batches_parallel": r"batches: \d+ \(parallel: (\d+)\)",
++}
++COLUMNS = ["map", "scen", "agents", "threads", "batch", "rep", "solved"] + list(FIELDS)
++
++
++def run_once(args, map_name, scen, threads, batch):
++    cmd = [
++        args.bin,
++        "-m", str(Path(args.assets) / f"{map_name}.map"),
++        "-i", str(Path(args.assets) / f"{map_name}-random-{scen}.scen"),
++        "-N", str(args.agents),
++        "-t", str(args.time_limit),
++        "-s", str(args.seed),
++        "-v", "3",
++        "-o", args.result_file,
++        "--lg", "--lg_window", str(args.window),
++        "--lg_num_refine", str(args.refine),
++        "--lg_threads", str(threads),
++        "--lg_batch", str(batch),
++        "--lg_min_parallel", str(args.min_parallel),
++    ]
++    out = subprocess.run(cmd, capture_output=True, text=True).stdout
++    row = {"solved": int("\tsolved\t" in out or "solved\t" in out)}
++    for key, pattern in FIELDS.items():
++        m = re.search(pattern, out)
++        row[key] = m.group(1) if m else ""
++    return row
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__,
++                                formatter_class=argparse.RawDescriptionHelpFormatter)
++    p.add_argument("--bin", default="build/main")
++    p.add_argument("--assets", default="assets")
++    p.add_argument("--maps", nargs="+", required=True)
++    p.add_argument("--scens", nargs="+", type=int, default=[1])
++    p.add_argument("--agents", type=int, default=1000)
++    p.add_argument("--threads", nargs="+", type=int, default=[1, 2, 4])
++    p.add_argument("--batches", nargs="+", type=int, default=[16, 64, 256])
++    p.add_argument("--window", type=int, default=20)
++    p.add_argument("--refine", type=int, default=1)
++    p.add_argument("--min_parallel", type=int, default=16)
++    p.add_argument("--time_limit", type=float, default=60)
++    p.add_argument("--seed", type=int, default=0)
++    p.add_argument("--reps", type=int, default=1,
++                   help="repetitions per configuration (timing noise)")
++    p.add_argument("--out", default="bench_lg_parallel.csv")
++    p.add_argument("--result_file", default="build/bench_result.txt")
++    args = p.parse_args()
++
++    # the original code first, then the grid
++    configs = [(1, 1)] + [(t, b) for b in args.batches for t in args.threads]
++    rows = []
++    with open(args.out, "w", newline="") as f:
++        writer = csv.DictWriter(f, fieldnames=COLUMNS)
++        writer.writeheader()
++        for map_name in args.maps:
++            for scen in args.scens:
++                for threads, batch in configs:
++                    for rep in range(args.reps):
++                        row = run_once(args, map_name, scen, threads, batch)
++                        row.update(map=map_name, scen=scen, agents=args.agents,
++                                   threads=threads, batch=batch, rep=rep)
++                        writer.writerow(row)
++                        f.flush()
++                        rows.append(row)
++                        print(f"{map_name} scen={scen} threads={threads} "
++                              f"batch={batch}: solved={row['solved']} "
++                              f"time={row['comp_time_ms']}ms "
++                              f"soc={row['sum_of_costs']}",
++                              file=sys.stderr, flush=True)
++
++    # summary: mean over scenarios of per-scenario ratios to the original
++    base = {}
++    for r in rows:
++        if r["threads"] == 1 and r["batch"] == 1 and r["solved"]:
++            base.setdefault((r["map"], r["scen"]), []).append(r)
++    one_thread = defaultdict(list)  # (map, scen, batch) -> times, threads=1
++    for r in rows:
++        if r["threads"] == 1 and r["solved"]:
++            one_thread[(r["map"], r["scen"], r["batch"])].append(
++                float(r["comp_time_ms"]))
++    agg = defaultdict(lambda: defaultdict(list))
++    for r in rows:
++        key = (r["map"], r["scen"])
++        if not r["solved"] or key not in base:
++            agg[(r["map"], r["batch"], r["threads"])]["failed"].append(1)
++            continue
++        b_time = statistics.mean(float(x["comp_time_ms"]) for x in base[key])
++        b_soc = statistics.mean(float(x["sum_of_costs"]) for x in base[key])
++        a = agg[(r["map"], r["batch"], r["threads"])]
++        a["time"].append(float(r["comp_time_ms"]))
++        a["speedup"].append(b_time / max(1.0, float(r["comp_time_ms"])))
++        t1 = one_thread.get((r["map"], r["scen"], r["batch"]))
++        if t1:
++            a["par_speedup"].append(
++                statistics.mean(t1) / max(1.0, float(r["comp_time_ms"])))
++        a["soc_ratio"].append(float(r["sum_of_costs"]) / b_soc)
++        a["soc_over_lb"].append(float(r["sum_of_costs"]) / float(r["soc_lb"]))
++
++    print()
++    print(f"{'map':<24}{'batch':>6}{'threads':>8}{'time_ms':>9}{'vs_orig':>9}"
++          f"{'vs_1thr':>9}{'soc/orig':>10}{'soc/lb':>8}{'runs':>6}{'fail':>6}")
++    for (map_name, batch, threads), a in sorted(agg.items()):
++        if not a["time"]:
++            print(f"{map_name:<24}{batch:>6}{threads:>8}{'-':>9}{'-':>9}{'-':>9}"
++                  f"{'-':>10}{'-':>8}{0:>6}{len(a['failed']):>6}")
++            continue
++        label = "orig" if (batch, threads) == (1, 1) else str(batch)
++        par = (f"{statistics.mean(a['par_speedup']):.2f}"
++               if a["par_speedup"] else "-")
++        print(f"{map_name:<24}{label:>6}{threads:>8}"
++              f"{statistics.mean(a['time']):>9.0f}"
++              f"{statistics.mean(a['speedup']):>9.2f}"
++              f"{par:>9}"
++              f"{statistics.mean(a['soc_ratio']):>10.3f}"
++              f"{statistics.mean(a['soc_over_lb']):>8.3f}"
++              f"{len(a['time']):>6}{len(a['failed']):>6}")
++    print(f"\nrows written to {args.out}")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/test_local_guide_parallel.cpp b/tests/test_local_guide_parallel.cpp
+new file mode 100644
+index 0000000..a239245
+--- /dev/null
++++ b/tests/test_local_guide_parallel.cpp
+@@ -0,0 +1,50 @@
++#include <planner.hpp>
++
++// The batched guidance construction must (1) yield feasible solutions and
++// (2) give the same solution for any number of threads at a fixed batch size.
++// Explicit checks instead of assert(): they must hold in release builds too.
++int main()
++{
++  const auto scen_filename = "../assets/random-32-32-10-random-1.scen";
++  const auto map_filename = "../assets/random-32-32-10.map";
++
++  // same settings as `main --lg`: the library defaults turn these on, and
++  // the anytime refinement never stops without a deadline
++  GlobalGuide::ON = false;
++  LNS::ON = false;
++
++  LocalGuide::ON = true;
++  LocalGuide::WINDOW = 10;
++  LocalGuide::BATCH_SIZE = 8;
++  LocalGuide::MIN_PARALLEL = 2;  // force the thread pool on tiny batches
++
++  // vertex-id of every agent at every timestep. A fresh instance per run:
++  // the search reorders adjacency lists of the graph in place, so a second
++  // run on the same instance would not start from the same state.
++  using Ids = std::vector<std::vector<int>>;
++  auto run = [&](const int threads, Ids &ids) {
++    const auto ins = Instance(scen_filename, map_filename, 150);
++    if (!ins.is_valid(1)) return false;
++    LocalGuide::NUM_THREADS = threads;
++    const auto deadline = Deadline(30000);
++    auto result = solve_with_timing(ins, 0, &deadline, 0);
++    delete result.lacam;
++    if (result.solution.empty()) return false;
++    if (!is_feasible_solution(ins, result.solution)) return false;
++    for (auto &&Q : result.solution) {
++      ids.emplace_back();
++      for (auto v : Q) ids.back().push_back(v->id);
++    }
++    return true;
++  };
++
++  Ids serial;
++  if (!run(1, serial)) return 1;
++
++  for (const int threads : {2, 3, 4}) {
++    Ids parallel;
++    if (!run(threads, parallel)) return 2;
++    if (parallel != serial) return 3;
++  }
++  return 0;
++}

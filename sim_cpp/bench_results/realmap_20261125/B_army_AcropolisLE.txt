@@ -1,0 +1,8 @@
+﻿| case | units | threads | ms/loop (median) | min~max | us/unit | of 44.6 ms budget | speedup vs 1 thr | same state |
+|---|---|---|---|---|---|---|---|---|
+| map_army | 3200 | 1 | 4.605 | 4.510~4.638 | 1.439 | 10.3% | 1.00x | yes |
+    phases ms/loop: sgrid 0.011 advance 1.435 pairs 0.536 collide 1.542 static 1.082 grids 0.000 arrival 0.000 rules 0.032 p.agrid 0.020 p.mark 0.006 p.search 0.480 p.write 0.011 blocks 0.029 a.walk 0.000 arr.grid 0.000 a.plan 0.627 a.look 0.648 | repairs 0 | per loop: full 0.61 local 3.69 (far 7 aff 193 per update) relayouts 0/0 | path per loop: plan 400.0 (A* 2.5, reuse 397.5) pops 417 look 3200 | blocks per loop: rebuild 0.67 update 3.31 (moved 17 per update) | first loop 151.94 ms (A* 3200, pops 618282, plan cpu 145.30 ms)
+| map_army | 3200 | 16 | 1.886 | 1.881~2.143 | 0.589 | 4.2% | 2.44x | yes |
+    phases ms/loop: sgrid 0.048 advance 0.279 pairs 0.321 collide 0.704 static 0.520 grids 0.000 arrival 0.000 rules 0.014 p.agrid 0.037 p.mark 0.006 p.search 0.189 p.write 0.036 blocks 0.131 a.walk 0.012 arr.grid 0.000 a.plan 1.308 a.look 0.949 | repairs 0 | per loop: full 0.61 local 3.69 (far 7 aff 193 per update) relayouts 0/0 | path per loop: plan 400.0 (A* 2.5, reuse 397.5) pops 417 look 3200 | blocks per loop: rebuild 0.67 update 3.31 (moved 17 per update) | first loop 26.57 ms (A* 3200, pops 618282, plan cpu 357.38 ms)
+
+[saved] <repo>\sim_cpp\bench_results\realmap_20261125\bench_20261125_133126_B_army_AcropolisLE.json

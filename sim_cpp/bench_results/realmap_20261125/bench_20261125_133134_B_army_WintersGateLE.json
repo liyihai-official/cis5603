@@ -1,0 +1,4 @@
+{"label": "B_army_WintersGateLE", "reps": 3, "fixed": true, "colored": true, "results": [
+  {"case": "map_army", "n": 3200, "threads": 1, "ms_per_loop": 5.2710, "us_per_unit": 1.6472, "loops": 32, "reps": 3, "ms_min": 5.1197, "ms_max": 5.6197, "hash": "973ae559dfcc3be5"},
+  {"case": "map_army", "n": 3200, "threads": 16, "ms_per_loop": 1.9610, "us_per_unit": 0.6128, "loops": 32, "reps": 3, "ms_min": 1.7021, "ms_max": 2.1126, "hash": "973ae559dfcc3be5"}
+]}

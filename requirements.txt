@@ -1,0 +1,7 @@
+# Versions used in the project
+numpy==2.4.4
+matplotlib==3.11.1
+# in-game experiments only (needs a local StarCraft II install)
+burnysc2==7.3.0
+# sc2_pathing/sandbox.py only
+pygame==2.6.1

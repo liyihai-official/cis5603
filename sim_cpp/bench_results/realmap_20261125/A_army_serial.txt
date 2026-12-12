@@ -1,0 +1,8 @@
+﻿| case | units | threads | ms/loop (median) | min~max | us/unit | of 44.6 ms budget | speedup vs 1 thr | same state |
+|---|---|---|---|---|---|---|---|---|
+| map_army | 800 | 1 | 0.860 | 0.849~0.920 | 1.076 | 1.9% | 1.00x | yes |
+    phases ms/loop: sgrid 0.009 advance 0.313 pairs 0.092 collide 0.264 static 0.176 grids 0.000 arrival 0.000 rules 0.007 p.agrid 0.008 p.mark 0.001 p.search 0.076 p.write 0.002 blocks 0.000 a.walk 0.000 arr.grid 0.000 a.plan 0.155 a.look 0.125 | repairs 0 | per loop: full 0.56 local 1.86 (far 2 aff 54 per update) relayouts 0/0 | path per loop: plan 100.0 (A* 0.4, reuse 99.6) pops 77 look 800 | first loop 33.78 ms (A* 800, pops 147799, plan cpu 32.64 ms)
+| map_army | 1600 | 1 | 2.040 | 2.018~2.153 | 1.275 | 4.6% | 1.00x | yes |
+    phases ms/loop: sgrid 0.010 advance 0.701 pairs 0.222 collide 0.704 static 0.498 grids 0.000 arrival 0.000 rules 0.017 p.agrid 0.013 p.mark 0.002 p.search 0.192 p.write 0.006 blocks 0.000 a.walk 0.000 arr.grid 0.000 a.plan 0.341 a.look 0.287 | repairs 0 | per loop: full 0.61 local 2.36 (far 3 aff 100 per update) relayouts 0/0 | path per loop: plan 200.0 (A* 0.8, reuse 199.2) pops 197 look 1600 | first loop 68.45 ms (A* 1600, pops 294875, plan cpu 65.61 ms)
+| map_army | 3200 | 1 | 5.419 | 5.145~5.633 | 1.693 | 12.1% | 1.00x | yes |
+    phases ms/loop: sgrid 0.013 advance 1.697 pairs 0.679 collide 1.583 static 1.140 grids 0.000 arrival 0.000 rules 0.033 p.agrid 0.025 p.mark 0.007 p.search 0.614 p.write 0.015 blocks 0.000 a.walk 0.000 arr.grid 0.000 a.plan 0.921 a.look 0.631 | repairs 0 | per loop: full 0.78 local 3.25 (far 9 aff 281 per update) relayouts 0/0 | path per loop: plan 400.0 (A* 5.9, reuse 394.1) pops 1710 look 3200 | first loop 135.21 ms (A* 3200, pops 589460, plan cpu 129.16 ms)

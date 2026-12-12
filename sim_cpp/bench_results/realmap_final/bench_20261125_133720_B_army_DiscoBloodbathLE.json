@@ -1,0 +1,4 @@
+{"label": "B_army_DiscoBloodbathLE", "reps": 3, "fixed": true, "colored": true, "results": [
+  {"case": "map_army", "n": 3200, "threads": 1, "ms_per_loop": 4.8316, "us_per_unit": 1.5099, "loops": 32, "reps": 3, "ms_min": 4.7933, "ms_max": 4.8992, "hash": "2bb219547f3b1c0d"},
+  {"case": "map_army", "n": 3200, "threads": 16, "ms_per_loop": 1.7970, "us_per_unit": 0.5616, "loops": 32, "reps": 3, "ms_min": 1.5677, "ms_max": 1.8251, "hash": "2bb219547f3b1c0d"}
+]}

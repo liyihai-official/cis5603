@@ -1,0 +1,8 @@
+﻿| case | units | threads | ms/loop (median) | min~max | us/unit | of 44.6 ms budget | speedup vs 1 thr | same state |
+|---|---|---|---|---|---|---|---|---|
+| map_army | 3200 | 1 | 4.832 | 4.793~4.899 | 1.510 | 10.8% | 1.00x | yes |
+    phases ms/loop: sgrid 0.013 advance 1.663 pairs 0.564 collide 1.412 static 1.146 grids 0.000 arrival 0.000 rules 0.034 p.agrid 0.020 p.mark 0.007 p.search 0.509 p.write 0.010 blocks 0.025 a.walk 0.000 arr.grid 0.000 a.plan 0.889 a.look 0.618 | repairs 0 | per loop: full 0.64 local 3.39 (far 12 aff 288 per update) relayouts 0/0 | path per loop: plan 400.0 (A* 6.5, reuse 393.5) pops 1567 look 3200 | blocks per loop: rebuild 0.31 update 3.67 (moved 22 per update) | first loop 128.47 ms (A* 3200, pops 540157, plan cpu 122.79 ms)
+| map_army | 3200 | 16 | 1.797 | 1.568~1.825 | 0.562 | 4.0% | 2.69x | yes |
+    phases ms/loop: sgrid 0.045 advance 0.301 pairs 0.294 collide 0.651 static 0.522 grids 0.000 arrival 0.000 rules 0.012 p.agrid 0.038 p.mark 0.008 p.search 0.159 p.write 0.035 blocks 0.118 a.walk 0.016 arr.grid 0.000 a.plan 1.777 a.look 0.966 | repairs 0 | per loop: full 0.64 local 3.39 (far 12 aff 288 per update) relayouts 0/0 | path per loop: plan 400.0 (A* 6.5, reuse 393.5) pops 1567 look 3200 | blocks per loop: rebuild 0.31 update 3.67 (moved 22 per update) | first loop 22.01 ms (A* 3200, pops 540157, plan cpu 293.57 ms)
+
+[saved] <repo>\sim_cpp\bench_results\realmap_final\bench_20261125_133720_B_army_DiscoBloodbathLE.json

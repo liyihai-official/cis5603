@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+
+# build files and simulator outputs (regenerated)
+sim_cpp/build/
+sim_cpp/out*/
+sim_cpp/portable/dist/
+out_cpp/
+
+# game data and raw in-game recordings are not distributed (see README)
+sc2_pathing/data/
+sc2_pathing/data_groups*/
+sc2_pathing/data_enemy*/
+sc2_pathing/data_block/
+sc2_pathing/data_raw/
+sc2_pathing/data_maps/
+sc2_pathing/data_sim/
+sc2_pathing/port_data/maps/
+sc2_pathing/transcripts/
+*.pkl
+*.npz
+*.SC2Map

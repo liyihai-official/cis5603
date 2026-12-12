@@ -1,0 +1,4 @@
+{"label": "B_army_WorldofSleepersLE", "reps": 3, "fixed": true, "colored": true, "results": [
+  {"case": "map_army", "n": 3200, "threads": 1, "ms_per_loop": 4.9896, "us_per_unit": 1.5593, "loops": 32, "reps": 3, "ms_min": 4.8625, "ms_max": 5.1663, "hash": "442f151456b9b9f6"},
+  {"case": "map_army", "n": 3200, "threads": 16, "ms_per_loop": 1.7919, "us_per_unit": 0.5600, "loops": 32, "reps": 3, "ms_min": 1.7212, "ms_max": 1.8468, "hash": "442f151456b9b9f6"}
+]}

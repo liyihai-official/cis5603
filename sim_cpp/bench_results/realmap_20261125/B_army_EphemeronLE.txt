@@ -1,0 +1,8 @@
+﻿| case | units | threads | ms/loop (median) | min~max | us/unit | of 44.6 ms budget | speedup vs 1 thr | same state |
+|---|---|---|---|---|---|---|---|---|
+| map_army | 3200 | 1 | 5.236 | 5.229~5.432 | 1.636 | 11.7% | 1.00x | yes |
+    phases ms/loop: sgrid 0.010 advance 1.700 pairs 0.644 collide 1.562 static 1.279 grids 0.000 arrival 0.000 rules 0.033 p.agrid 0.020 p.mark 0.009 p.search 0.583 p.write 0.013 blocks 0.029 a.walk 0.000 arr.grid 0.000 a.plan 0.891 a.look 0.652 | repairs 0 | per loop: full 0.69 local 3.53 (far 10 aff 291 per update) relayouts 0/0 | path per loop: plan 398.8 (A* 6.5, reuse 392.3) pops 1370 look 3190 | blocks per loop: rebuild 0.56 update 3.47 (moved 21 per update) | first loop 152.11 ms (A* 3200, pops 641523, plan cpu 145.72 ms)
+| map_army | 3200 | 16 | 1.803 | 1.780~1.894 | 0.563 | 4.0% | 2.90x | yes |
+    phases ms/loop: sgrid 0.042 advance 0.340 pairs 0.311 collide 0.632 static 0.443 grids 0.000 arrival 0.000 rules 0.011 p.agrid 0.056 p.mark 0.009 p.search 0.162 p.write 0.036 blocks 0.124 a.walk 0.013 arr.grid 0.000 a.plan 2.193 a.look 0.976 | repairs 0 | per loop: full 0.69 local 3.53 (far 10 aff 291 per update) relayouts 0/0 | path per loop: plan 398.8 (A* 6.5, reuse 392.3) pops 1370 look 3190 | blocks per loop: rebuild 0.56 update 3.47 (moved 21 per update) | first loop 27.34 ms (A* 3200, pops 641523, plan cpu 349.97 ms)
+
+[saved] <repo>\sim_cpp\bench_results\realmap_20261125\bench_20261125_133131_B_army_EphemeronLE.json

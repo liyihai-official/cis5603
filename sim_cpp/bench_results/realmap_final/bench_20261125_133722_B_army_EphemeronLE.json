@@ -1,0 +1,4 @@
+{"label": "B_army_EphemeronLE", "reps": 3, "fixed": true, "colored": true, "results": [
+  {"case": "map_army", "n": 3200, "threads": 1, "ms_per_loop": 5.1108, "us_per_unit": 1.5971, "loops": 32, "reps": 3, "ms_min": 5.0436, "ms_max": 5.1133, "hash": "4007204dc4b4e4a3"},
+  {"case": "map_army", "n": 3200, "threads": 16, "ms_per_loop": 1.6925, "us_per_unit": 0.5289, "loops": 32, "reps": 3, "ms_min": 1.5724, "ms_max": 1.9622, "hash": "4007204dc4b4e4a3"}
+]}

@@ -1,0 +1,6 @@
+{"label": "C_flat_tile_cross", "reps": 3, "fixed": true, "colored": true, "results": [
+  {"case": "tile_cross", "n": 3200, "threads": 1, "ms_per_loop": 4.0275, "us_per_unit": 1.2586, "loops": 32, "reps": 3, "ms_min": 3.9690, "ms_max": 4.0539, "hash": "26bd090318a50a56"},
+  {"case": "tile_cross", "n": 3200, "threads": 16, "ms_per_loop": 1.7819, "us_per_unit": 0.5568, "loops": 32, "reps": 3, "ms_min": 1.7273, "ms_max": 1.8206, "hash": "26bd090318a50a56"},
+  {"case": "tile_cross", "n": 12800, "threads": 1, "ms_per_loop": 16.3239, "us_per_unit": 1.2753, "loops": 32, "reps": 3, "ms_min": 16.0948, "ms_max": 16.7179, "hash": "9e346cd632ee33a8"},
+  {"case": "tile_cross", "n": 12800, "threads": 16, "ms_per_loop": 3.5308, "us_per_unit": 0.2758, "loops": 32, "reps": 3, "ms_min": 3.4896, "ms_max": 3.7055, "hash": "9e346cd632ee33a8"}
+]}

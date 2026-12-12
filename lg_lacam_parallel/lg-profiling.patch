@@ -1,0 +1,303 @@
+diff --git a/NOTES.md b/NOTES.md
+new file mode 100644
+index 0000000..3a32659
+--- /dev/null
++++ b/NOTES.md
+@@ -0,0 +1,70 @@
++# NOTES：局部引导构造的计时与代码阅读
++
++基于提交 `ca70a63`。本次只加了计时（新增 `lacam/include/profiler.hpp`，改动 `local_guide.cpp`、`lacam.cpp`、`main.cpp` 共 28 行），不改变算法。行号指打过补丁后的文件。
++
++## 1. 循环在哪，顺序怎么定
++
++- 文件 `lacam/src/local_guide.cpp`，函数 `LocalGuide::construct(Q_from, order)`（124 行）。每个智能体的窗口时空 A* 是其中的 lambda `update_guide_path`（167 行）。
++- 调用点：`LaCAM::set_new_config`（`lacam.cpp` 216 行），LaCAM 每次搜索迭代调用一次，紧接着才跑 PIBT。
++- 顺序：默认直接用 `H->order`，即 LaCAM 高层节点按 PIBT 式动态优先级降序排好的顺序（`lacam.cpp` 43 行）。只有加 `--lg_collision_sort` 才改为按上一轮碰撞代价降序。论文写的是后者，但代码默认关闭，README 的命令也没开。
++- 一次 `construct` 的三段：(a) 250 行起，上一步"照着引导走"的智能体把旧路径左移一格并登记进碰撞表；(b) 262 行起的细化循环，重复 `NUM_REFINE` 次；(c) 310 行起，取每条路径的第 1 步作为 PIBT 的偏好，并把碰撞表清空。
++
++## 2. 规划一个智能体时读写什么
++
++| 数据 | 读/写 | 说明 |
++|---|---|---|
++| `CT.body`（顶点×时间→智能体列表）、`CT.body_last` | A* 中只读 | 别人的引导路径。写入在 A* 之外：规划前 `clearPath(i)`，规划后 `enrollPath(i)` |
++| `D`（距离表） | 只读 | 启动时一次算完，不是惰性的 |
++| `global_guide->get(i, v)` | 默认只读 | 加 `--gg` 时是惰性 BFS，会写 `guide_table[i]`，但只动智能体 i 自己那一行 |
++| `Vertex::actions`（共享地图上的邻接表） | **读且写** | 225 行 `std::shuffle(C, MT)` 原地打乱。`LaCAM::solve` 151 行也在打乱同一批数组 |
++| `MT`（LocalGuide 的随机数发生器） | **写** | 所有智能体共用一条随机序列 |
++| `guide_paths[i]`、`cached_collision_costs[i]`、`Q_to[i]`、`step_counters[i]` | 写 | 只动自己那一格 |
++
++## 3. 怎么排除自己的旧路径
++
++物理删除再加回：298 行 `CT.clearPath(i, guide_paths[i])` 先把自己从表里摘掉，A* 结束后 305 行 `CT.enrollPath(i, ...)` 登记新路径。`getCollisionCost` 有一个 `exclude_agent` 参数能做同样的事，但局部引导没用它。没被 (a) 段登记的智能体，`clearPath` 在表里找不到自己，`body` 不变。
++
++## 4. A* 的临时内存
++
++- `CLOSED`：成员变量，`WINDOW × |V|` 个指针，所有智能体共用，每次搜索后按 `CLOSED_idx` 逐项清零。
++- 节点池 `wspp_nodes`：成员变量，构造时预分配 10000 个，所有智能体共用；**取节点没有越界检查**。实测单次搜索最多用 4639 个（room-64-64-8），窗口更大时有越界风险。
++- `OPEN`：每次搜索新建的局部 `priority_queue`。
++- `wspp_node_idx`、`CLOSED_idx` 已经是 `thread_local`。
++
++## 5. 已有的多线程
++
++- `dist_table.cpp` 36 行：每个智能体一个 `std::async` 做 BFS（1000 个智能体就起 1000 个线程）。
++- `plns.cpp` 39、54 行：`std::async` 并发跑 `--plns_num_refiners` 个 LNS，仅 `--lns` 时启用。
++- `local_guide.cpp`：包含了 `<thread>` `<mutex>` `<atomic>` 却没有用到，另有"Changed to thread-local variable""Serial ... (original implementation)"等注释。**作者很可能试过把这个循环并行化，公开代码里只留下了串行版。**没有 OpenMP。
++
++## 6. 计时输出（大算例）
++
++命令：`build/main -m assets/maze-128-128-10.map -i assets/maze-128-128-10-random-1.scen -N 1000 -v 3 -t 30 --lg --lg_window 20`
++机器：2 核 Xeon 2.1GHz 云主机，Linux，GCC 13。**在 Mac 上要重跑**：速度不同，而且 `std::shuffle` 在不同标准库下结果不同，代价数字也会不同。
++
++```
++solved  comp_time_ms: 6017  makespan: 551 (lb=516, ub=1.07)  sum_of_costs: 217579 (lb=196145, ub=1.11)  sum_of_loss: 212747
++profile lg_construct_ms: 4731.2 (78.6%)  pibt_ms: 95.9 (1.6%)  other_ms: 1190.4 (19.8%)  lg_calls: 551  us_per_agent_plan: 8.59
++profile-detail  lg_astar_ms: 4196.2 (88.7% of lg)  lg_table_update_ms: 535.0  lg_snapshot_copy_ms: 68.0  solve_ms: 5734.9
++                agent_plans: 551000 (at_goal: 338522)  us_per_astar: 19.75  nodes_per_astar: 201.5 (max 3415)  pibt_calls: 551
++```
++
++| 1000 个智能体，窗口 20 | 总时间 | 引导构造 | 其中 A* | PIBT | 每次 A* |
++|---|---|---|---|---|---|
++| maze-128-128-10 | 6.0 s | 78.6% | 88.7% | 1.6% | 19.8 µs |
++| room-64-64-8 | 25.3 s | 98.1% | 98.5% | 0.4% | 119.8 µs |
++| random-64-64-10 | 1.2 s | 83.6% | 90.6% | 1.8% | 18.0 µs |
++
++- 61% 的"规划"是智能体已在终点的捷径，不跑 A*。maze 上前 40% 的调用占了引导时间的 83%（每次 600–900 个 A*），最后 20% 的调用只占 2%（每次约 14 个）。
++- `other` 在这台云主机上偏大：约 0.7 秒是回溯时整份拷贝各节点保存的引导路径（只有 `--lg_save` 可视化才用得到，`set_guide_paths` 从未被调用），约 0.3 秒是距离表（1000 个线程挤在 2 核上）。同样两段在 Mac 的日志里只有约 31 和 26 毫秒，所以 Mac 上引导构造的占比会更高。
++
++## 7. 验证
++
++同一命令、同一 seed，加计时前后的 `result.txt` 除 `comp_time` 一行外完全相同（比较的是完整解，不只是 `sum_of_costs` 和 `makespan`）。共 6 个算例：random-32-32-10 的 400 个智能体和 maze-128-128-10 的 1000 个（各有/无 `--lg`），room-64-64-8 和 random-64-64-10 的 1000 个（有 `--lg`）。原版连跑两次结果也相同，程序是确定性的。`ctest` 5 项全过，计时开销在噪声以内。
++
++## 8. 并行前必须处理的四件事
++
++1. `Vertex::actions` 的原地打乱和共享的 `MT`：两个线程同时打乱同一个顶点会把邻接表写坏。需要改成线程内的局部副本加独立随机数。这也意味着并行版无法与原版逐位一致，只能保证"单线程、批大小 1"走原路径时一致。
++2. `CLOSED` 和节点池要每个线程一份，并给节点池加越界检查。
++3. 碰撞表的 `clearPath` / `enrollPath` 必须留在串行段；批内 A* 只读碰撞表。
++4. `profiler.hpp` 的计数器不是线程安全的，并行后要按线程累计再合并。
+diff --git a/lacam/include/profiler.hpp b/lacam/include/profiler.hpp
+new file mode 100644
+index 0000000..3dec632
+--- /dev/null
++++ b/lacam/include/profiler.hpp
+@@ -0,0 +1,96 @@
++/*
++ * lightweight profiling counters.
++ * measurement only: nothing here is read by the planner, so it cannot
++ * change the search (no RNG use, no reordering).
++ *
++ * NOTE: the counters are plain integers, i.e., NOT thread-safe. They are
++ * only updated from the main (search) thread. If the per-agent planning
++ * in LocalGuide::construct becomes multi-threaded, accumulate per thread
++ * and merge after the join.
++ */
++#pragma once
++
++#include <chrono>
++#include <cstdint>
++#include <iomanip>
++#include <iostream>
++#include <sstream>
++
++struct Profiler {
++  using Clock = std::chrono::steady_clock;
++
++  // accumulated time [ns]
++  int64_t lg_construct_ns = 0;  // LocalGuide::construct, whole call
++  int64_t lg_plan_ns = 0;       // per-agent windowed space-time A* (subset)
++  int64_t lg_snapshot_ns = 0;   // copying guide paths into HNode
++  int64_t pibt_ns = 0;          // PIBT::set_new_config
++  int64_t solve_ns = 0;         // LaCAM::solve, whole call
++
++  // counters
++  int64_t lg_calls = 0;          // LocalGuide::construct calls (when enabled)
++  int64_t lg_plans = 0;          // per-agent planning calls
++  int64_t lg_plans_at_goal = 0;  // of which: already at goal, no search
++  int64_t lg_nodes = 0;          // A* nodes generated, total
++  int64_t lg_nodes_max = 0;      // A* nodes generated, max of a single search
++  int64_t pibt_calls = 0;
++
++  static int64_t since(const Clock::time_point t0)
++  {
++    return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() -
++                                                                t0)
++        .count();
++  }
++
++  // RAII timer: adds the lifetime of the object to `acc`
++  struct Scope {
++    int64_t &acc;
++    const Clock::time_point t0;
++    explicit Scope(int64_t &_acc) : acc(_acc), t0(Clock::now()) {}
++    ~Scope() { acc += since(t0); }
++  };
++
++  // comp_time_ms: the wall time reported as comp_time_ms by main
++  void print(const int verbose, const double comp_time_ms) const
++  {
++    if (verbose < 1) return;
++    const auto ms = [](const int64_t ns) { return ns / 1e6; };
++    const auto pct = [](const double part, const double whole) {
++      return whole > 0 ? 100.0 * part / whole : 0.0;
++    };
++    const double lg = ms(lg_construct_ns);
++    const double pibt = ms(pibt_ns);
++    const double other = comp_time_ms - lg - pibt;
++    const int64_t searches = lg_plans - lg_plans_at_goal;
++
++    // format in a private stream so that std::cout flags stay untouched
++    std::ostringstream os;
++    os << std::fixed;
++    os << "profile\tlg_construct_ms: " << std::setprecision(1) << lg << " ("
++       << pct(lg, comp_time_ms) << "%)"
++       << "\tpibt_ms: " << pibt << " (" << pct(pibt, comp_time_ms) << "%)"
++       << "\tother_ms: " << other << " (" << pct(other, comp_time_ms) << "%)"
++       << "\tlg_calls: " << lg_calls << "\tus_per_agent_plan: "
++       << std::setprecision(2)
++       << (lg_plans > 0 ? lg_construct_ns / 1e3 / lg_plans : 0.0) << "\n";
++
++    if (verbose >= 2) {
++      const double plan = ms(lg_plan_ns);
++      os << "profile-detail\tlg_astar_ms: " << std::setprecision(1) << plan
++         << " (" << pct(plan, lg) << "% of lg)"
++         << "\tlg_table_update_ms: " << lg - plan
++         << "\tlg_snapshot_copy_ms: " << ms(lg_snapshot_ns)
++         << "\tsolve_ms: " << ms(solve_ns) << "\tagent_plans: " << lg_plans
++         << " (at_goal: " << lg_plans_at_goal << ")"
++         << "\tus_per_astar: " << std::setprecision(2)
++         << (searches > 0 ? lg_plan_ns / 1e3 / searches : 0.0)
++         << "\tnodes_per_astar: " << std::setprecision(1)
++         << (searches > 0 ? (double)lg_nodes / searches : 0.0)
++         << " (max " << lg_nodes_max << ")"
++         << "\tpibt_calls: " << pibt_calls << "\n";
++    }
++    std::cout << os.str() << std::flush;
++  }
++};
++
++// single instance shared by all translation units (C++17 inline variable)
++inline Profiler PROF;
+diff --git a/lacam/src/lacam.cpp b/lacam/src/lacam.cpp
+index 7a25021..6c0c8cb 100644
+--- a/lacam/src/lacam.cpp
++++ b/lacam/src/lacam.cpp
+@@ -1,5 +1,7 @@
+ #include "../include/lacam.hpp"
+ 
++#include "../include/profiler.hpp"
++
+ bool LaCAM::ANYTIME = false;
+ 
+ HNode::HNode(Config _Q, DistTable *D, HNode *_parent)
+@@ -80,6 +82,7 @@ LaCAM::~LaCAM() {}
+ 
+ Solution LaCAM::solve()
+ {
++  const Profiler::Scope prof_solve(PROF.solve_ns);  // profiling
+   solver_info(1, "LaCAM begins");
+ 
+   // construct global guidance
+@@ -209,10 +212,17 @@ Solution LaCAM::solve()
+ 
+ bool LaCAM::set_new_config(HNode *H, LNode *L, Config &Q_to)
+ {
++  // timed inside (profiling)
+   local_guide.construct(H->Q, H->order);
+ 
+-  H->local_guide_paths = local_guide.get_current_guide_paths();
++  {
++    const Profiler::Scope prof_snapshot(PROF.lg_snapshot_ns);  // profiling
++    H->local_guide_paths = local_guide.get_current_guide_paths();
++  }
+ 
+   for (auto d = 0; d < L->depth; ++d) Q_to[L->who[d]] = L->where[d];
++
++  ++PROF.pibt_calls;                                // profiling
++  const Profiler::Scope prof_pibt(PROF.pibt_ns);  // profiling
+   return pibt.set_new_config(H->Q, Q_to, H->order);
+ }
+diff --git a/lacam/src/local_guide.cpp b/lacam/src/local_guide.cpp
+index 9065191..756ec78 100644
+--- a/lacam/src/local_guide.cpp
++++ b/lacam/src/local_guide.cpp
+@@ -8,6 +8,7 @@
+ #include <thread>    // For multithreading
+ 
+ #include "../include/graph.hpp"
++#include "../include/profiler.hpp"
+ 
+ // Definition of static member variables
+ bool LocalGuide::ON = true;
+@@ -124,6 +125,10 @@ void LocalGuide::construct(const Config& Q_from, const std::vector<int>& order)
+ {
+   if (!ON || NUM_REFINE < 0) return;
+ 
++  // profiling (measurement only)
++  ++PROF.lg_calls;
++  const Profiler::Scope prof_construct(PROF.lg_construct_ns);
++
+   auto cmp = [&](WSPPNode* a, WSPPNode* b) {
+     if (a->f != b->f) return a->f > b->f;
+     if (a->g != b->g) return a->g < b->g;
+@@ -160,13 +165,16 @@ void LocalGuide::construct(const Config& Q_from, const std::vector<int>& order)
+       CLOSED_idx;  // Changed to thread-local variable
+ 
+   auto update_guide_path = [&](const int i) {
++    ++PROF.lg_plans;  // profiling (measurement only)
+     // Use space-time A*
+     // special case
+     if (Q_from[i] == ins->goals[i]) {
+       for (auto t = 0; t < WINDOW; ++t) guide_paths[i][t] = Q_from[i];
+       cached_collision_costs[i] = 0.0f;  // Collision cost is 0 when at goal
++      ++PROF.lg_plans_at_goal;  // profiling (measurement only)
+       return;
+     }
++    const Profiler::Scope prof_plan(PROF.lg_plan_ns);  // profiling
+ 
+     // initialize search utils
+     std::priority_queue<WSPPNode*, WSPPNodes, decltype(cmp)> OPEN(cmp);
+@@ -233,6 +241,10 @@ void LocalGuide::construct(const Config& Q_from, const std::vector<int>& order)
+ 
+     // clear CLOSED
+     for (auto&& st : CLOSED_idx) CLOSED[st.first][st.second] = nullptr;
++
++    // profiling (measurement only): nodes taken from the pool by this search
++    PROF.lg_nodes += wspp_node_idx;
++    if (wspp_node_idx > PROF.lg_nodes_max) PROF.lg_nodes_max = wspp_node_idx;
+   };
+ 
+   // create initial candidate (skip when NUM_REFINE=0)
+diff --git a/main.cpp b/main.cpp
+index d7dbf6a..cad24c3 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -1,6 +1,7 @@
+ #include <argparse/argparse.hpp>
+ #include <planner.hpp>
+ #include <post_processing.hpp>
++#include <profiler.hpp>
+ 
+ int main(int argc, char *argv[])
+ {
+@@ -142,11 +143,14 @@ int main(int argc, char *argv[])
+   auto solution_init = result.solution_init;
+   auto lacam = result.lacam;
+   const auto comp_time_ms = deadline.elapsed_ms();
++  // same instant, sub-millisecond resolution (profiling only)
++  const auto comp_time_prof_ms = deadline.elapsed_ns() / 1e6;
+   const auto comp_time_init_ms = result.comp_time_init_ms;
+ 
+   // failure
+   if (solution.empty()) {
+     info(1, verbose, &deadline, "failed to solve");
++    PROF.print(verbose, comp_time_prof_ms);
+     delete lacam;
+     return 1;
+   }
+@@ -160,6 +164,7 @@ int main(int argc, char *argv[])
+ 
+   // post processing
+   print_stats(verbose, &deadline, ins, solution, comp_time_ms);
++  PROF.print(verbose, comp_time_prof_ms);
+   // Only pass comp_time_init_ms if LNS was used
+   const auto comp_time_init_to_log = LNS::ON ? comp_time_init_ms : -1.0;
+   const auto empty_solution = Solution();

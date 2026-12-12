@@ -1,0 +1,1074 @@
+﻿{
+    "ladder":  [
+                   {
+                       "round":  1,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "py_base",
+                       "ms":  234.467
+                   },
+                   {
+                       "round":  1,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "py_opt",
+                       "ms":  77.856
+                   },
+                   {
+                       "round":  1,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "cpp_float",
+                       "ms":  1.745
+                   },
+                   {
+                       "round":  1,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "cpp_fixed",
+                       "ms":  1.527
+                   },
+                   {
+                       "round":  1,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "cpp_t16_global",
+                       "ms":  1.729
+                   },
+                   {
+                       "round":  1,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "cpp_t16_colored",
+                       "ms":  0.937
+                   },
+                   {
+                       "round":  1,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "py_base",
+                       "ms":  309.822
+                   },
+                   {
+                       "round":  1,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "py_opt",
+                       "ms":  130.18
+                   },
+                   {
+                       "round":  1,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "cpp_float",
+                       "ms":  4.093
+                   },
+                   {
+                       "round":  1,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "cpp_fixed",
+                       "ms":  2.853
+                   },
+                   {
+                       "round":  1,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "cpp_t16_global",
+                       "ms":  2.656
+                   },
+                   {
+                       "round":  1,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "cpp_t16_colored",
+                       "ms":  2.134
+                   },
+                   {
+                       "round":  2,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "py_base",
+                       "ms":  229.994
+                   },
+                   {
+                       "round":  2,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "py_opt",
+                       "ms":  74.087
+                   },
+                   {
+                       "round":  2,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "cpp_float",
+                       "ms":  1.787
+                   },
+                   {
+                       "round":  2,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "cpp_fixed",
+                       "ms":  1.512
+                   },
+                   {
+                       "round":  2,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "cpp_t16_global",
+                       "ms":  1.736
+                   },
+                   {
+                       "round":  2,
+                       "case":  "flat_cross",
+                       "n":  3200,
+                       "ver":  "cpp_t16_colored",
+                       "ms":  1.148
+                   },
+                   {
+                       "round":  2,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "py_base",
+                       "ms":  323.91
+                   },
+                   {
+                       "round":  2,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "py_opt",
+                       "ms":  128.519
+                   },
+                   {
+                       "round":  2,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "cpp_float",
+                       "ms":  3.835
+                   },
+                   {
+                       "round":  2,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "cpp_fixed",
+                       "ms":  2.938
+                   },
+                   {
+                       "round":  2,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "cpp_t16_global",
+                       "ms":  2.59
+                   },
+                   {
+                       "round":  2,
+                       "case":  "map_trip",
+                       "n":  1600,
+                       "ver":  "cpp_t16_colored",
+                       "ms":  2.023
+                   }
+               ],
+    "stages":  [
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  92.238
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  8,
+                       "ms":  20.934
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  16,
+                       "ms":  23.375
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  42.62
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  8,
+                       "ms":  9.169
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  16,
+                       "ms":  9.794
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  94.231
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  8,
+                       "ms":  20.537
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  16,
+                       "ms":  20.796
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "global",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  63.105
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "global",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  30.529
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "s5",
+                       "mode":  "global",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  76.533
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  80.499
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  8,
+                       "ms":  18.729
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  16,
+                       "ms":  18.789
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  43.872
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  8,
+                       "ms":  10.304
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  16,
+                       "ms":  11.085
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  76.462
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  8,
+                       "ms":  15.763
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  16,
+                       "ms":  16.599
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "global",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  64.991
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "global",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  31.041
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "local",
+                       "mode":  "global",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  62.355
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  74.087
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  8,
+                       "ms":  15.08
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  16,
+                       "ms":  17.308
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  43.231
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  8,
+                       "ms":  7.657
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  16,
+                       "ms":  7.4
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  68.79
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  8,
+                       "ms":  13.143
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  16,
+                       "ms":  12.663
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "global",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  55.207
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "global",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  29.619
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "serial",
+                       "mode":  "global",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  50.35
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  59.513
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  8,
+                       "ms":  14.709
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  16,
+                       "ms":  15.059
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  29.491
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  8,
+                       "ms":  7.572
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  16,
+                       "ms":  8.598
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  54.875
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  8,
+                       "ms":  12.955
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  16,
+                       "ms":  13.584
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "global",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  46.346
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "global",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  23.908
+                   },
+                   {
+                       "round":  1,
+                       "ver":  "hot",
+                       "mode":  "global",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  41.428
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  93.638
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  8,
+                       "ms":  21.481
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  16,
+                       "ms":  23.091
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  43.106
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  8,
+                       "ms":  9.295
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  16,
+                       "ms":  10.703
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  94.316
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  8,
+                       "ms":  21.251
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  16,
+                       "ms":  22.187
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "global",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  63.85
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "global",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  30.477
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "s5",
+                       "mode":  "global",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  76.088
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  80.642
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  8,
+                       "ms":  19.053
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  16,
+                       "ms":  18.484
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  43.457
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  8,
+                       "ms":  9.919
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  16,
+                       "ms":  14.713
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  75.133
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  8,
+                       "ms":  16.089
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  16,
+                       "ms":  17.395
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "global",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  62.767
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "global",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  31.794
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "local",
+                       "mode":  "global",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  60.834
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  74.257
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  8,
+                       "ms":  16.009
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  16,
+                       "ms":  15.92
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  43.328
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  8,
+                       "ms":  7.41
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  16,
+                       "ms":  8.387
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  68.65
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  8,
+                       "ms":  12.955
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  16,
+                       "ms":  16.804
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "global",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  55.005
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "global",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  31.41
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "serial",
+                       "mode":  "global",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  51.345
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  58.741
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  8,
+                       "ms":  14.612
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_cross",
+                       "threads":  16,
+                       "ms":  13.812
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  29.683
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  8,
+                       "ms":  7.27
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_mixed",
+                       "threads":  16,
+                       "ms":  7.278
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  55.277
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  8,
+                       "ms":  12.559
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "colored",
+                       "case":  "tile_hetero",
+                       "threads":  16,
+                       "ms":  11.413
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "global",
+                       "case":  "tile_cross",
+                       "threads":  1,
+                       "ms":  46.347
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "global",
+                       "case":  "tile_mixed",
+                       "threads":  1,
+                       "ms":  24.041
+                   },
+                   {
+                       "round":  2,
+                       "ver":  "hot",
+                       "mode":  "global",
+                       "case":  "tile_hetero",
+                       "threads":  1,
+                       "ms":  41.609
+                   }
+               ],
+    "scaling":  [
+                    {
+                        "case":  "tile_cross",
+                        "threads":  1,
+                        "ms":  60.187
+                    },
+                    {
+                        "case":  "tile_cross",
+                        "threads":  2,
+                        "ms":  35.517
+                    },
+                    {
+                        "case":  "tile_cross",
+                        "threads":  4,
+                        "ms":  21.898
+                    },
+                    {
+                        "case":  "tile_cross",
+                        "threads":  8,
+                        "ms":  15.184
+                    },
+                    {
+                        "case":  "tile_cross",
+                        "threads":  16,
+                        "ms":  14.476
+                    },
+                    {
+                        "case":  "tile_mixed",
+                        "threads":  1,
+                        "ms":  32.219
+                    },
+                    {
+                        "case":  "tile_mixed",
+                        "threads":  2,
+                        "ms":  21.162
+                    },
+                    {
+                        "case":  "tile_mixed",
+                        "threads":  4,
+                        "ms":  11.529
+                    },
+                    {
+                        "case":  "tile_mixed",
+                        "threads":  8,
+                        "ms":  7.215
+                    },
+                    {
+                        "case":  "tile_mixed",
+                        "threads":  16,
+                        "ms":  7.597
+                    },
+                    {
+                        "case":  "tile_sparse",
+                        "threads":  1,
+                        "ms":  23.313
+                    },
+                    {
+                        "case":  "tile_sparse",
+                        "threads":  2,
+                        "ms":  15.665
+                    },
+                    {
+                        "case":  "tile_sparse",
+                        "threads":  4,
+                        "ms":  8.721
+                    },
+                    {
+                        "case":  "tile_sparse",
+                        "threads":  8,
+                        "ms":  5.72
+                    },
+                    {
+                        "case":  "tile_sparse",
+                        "threads":  16,
+                        "ms":  5.854
+                    },
+                    {
+                        "case":  "tile_hetero",
+                        "threads":  1,
+                        "ms":  54.563
+                    },
+                    {
+                        "case":  "tile_hetero",
+                        "threads":  2,
+                        "ms":  34.812
+                    },
+                    {
+                        "case":  "tile_hetero",
+                        "threads":  4,
+                        "ms":  20.085
+                    },
+                    {
+                        "case":  "tile_hetero",
+                        "threads":  8,
+                        "ms":  12.751
+                    },
+                    {
+                        "case":  "tile_hetero",
+                        "threads":  16,
+                        "ms":  11.57
+                    }
+                ],
+    "ceiling":  [
+                    {
+                        "threads":  1,
+                        "compute_ms":  743.4,
+                        "stream_gbs":  36.1
+                    },
+                    {
+                        "threads":  2,
+                        "compute_ms":  383.6,
+                        "stream_gbs":  41.7
+                    },
+                    {
+                        "threads":  4,
+                        "compute_ms":  230.4,
+                        "stream_gbs":  43.9
+                    },
+                    {
+                        "threads":  8,
+                        "compute_ms":  152.3,
+                        "stream_gbs":  42.9
+                    },
+                    {
+                        "threads":  16,
+                        "compute_ms":  122.6,
+                        "stream_gbs":  41.7
+                    }
+                ],
+    "started":  "2026-11-25T08:59:26",
+    "finished":  "2026-11-25T09:05:26",
+    "power":  "电源方案 GUID: 64a64f24-65b9-4b56-befd-5ec1eaced9b3  (Silent)"
+}

@@ -1,0 +1,17 @@
+{"label": "A_army_colored", "reps": 3, "fixed": true, "colored": true, "results": [
+  {"case": "map_army", "n": 800, "threads": 1, "ms_per_loop": 0.9175, "us_per_unit": 1.1469, "loops": 32, "reps": 3, "ms_min": 0.9054, "ms_max": 0.9216, "hash": "b572a8169eb4455b"},
+  {"case": "map_army", "n": 800, "threads": 8, "ms_per_loop": 0.8898, "us_per_unit": 1.1122, "loops": 32, "reps": 3, "ms_min": 0.8693, "ms_max": 0.9252, "hash": "b572a8169eb4455b"},
+  {"case": "map_army", "n": 800, "threads": 16, "ms_per_loop": 0.9102, "us_per_unit": 1.1377, "loops": 32, "reps": 3, "ms_min": 0.9088, "ms_max": 0.9154, "hash": "b572a8169eb4455b"},
+  {"case": "map_army", "n": 1600, "threads": 1, "ms_per_loop": 2.1149, "us_per_unit": 1.3218, "loops": 32, "reps": 3, "ms_min": 2.0938, "ms_max": 2.1308, "hash": "1e9173936bcd290b"},
+  {"case": "map_army", "n": 1600, "threads": 8, "ms_per_loop": 0.8698, "us_per_unit": 0.5436, "loops": 32, "reps": 3, "ms_min": 0.8657, "ms_max": 0.8908, "hash": "1e9173936bcd290b"},
+  {"case": "map_army", "n": 1600, "threads": 16, "ms_per_loop": 1.0984, "us_per_unit": 0.6865, "loops": 32, "reps": 3, "ms_min": 1.0659, "ms_max": 1.1560, "hash": "1e9173936bcd290b"},
+  {"case": "map_army", "n": 3200, "threads": 1, "ms_per_loop": 5.4979, "us_per_unit": 1.7181, "loops": 32, "reps": 3, "ms_min": 5.4485, "ms_max": 5.7546, "hash": "993004c373151a2f"},
+  {"case": "map_army", "n": 3200, "threads": 8, "ms_per_loop": 1.7953, "us_per_unit": 0.5610, "loops": 32, "reps": 3, "ms_min": 1.7460, "ms_max": 1.8436, "hash": "993004c373151a2f"},
+  {"case": "map_army", "n": 3200, "threads": 16, "ms_per_loop": 1.8318, "us_per_unit": 0.5724, "loops": 32, "reps": 3, "ms_min": 1.8283, "ms_max": 2.0610, "hash": "993004c373151a2f"},
+  {"case": "map_army", "n": 6400, "threads": 1, "ms_per_loop": 16.2992, "us_per_unit": 2.5468, "loops": 32, "reps": 3, "ms_min": 16.1179, "ms_max": 16.4750, "hash": "4c189e284dd31930"},
+  {"case": "map_army", "n": 6400, "threads": 8, "ms_per_loop": 3.7351, "us_per_unit": 0.5836, "loops": 32, "reps": 3, "ms_min": 3.7344, "ms_max": 3.9221, "hash": "4c189e284dd31930"},
+  {"case": "map_army", "n": 6400, "threads": 16, "ms_per_loop": 3.4859, "us_per_unit": 0.5447, "loops": 32, "reps": 3, "ms_min": 3.4788, "ms_max": 3.7857, "hash": "4c189e284dd31930"},
+  {"case": "map_army", "n": 12800, "threads": 1, "ms_per_loop": 44.3218, "us_per_unit": 3.4626, "loops": 32, "reps": 3, "ms_min": 44.0596, "ms_max": 44.5681, "hash": "fa50fd78421c1ddf"},
+  {"case": "map_army", "n": 12800, "threads": 8, "ms_per_loop": 9.2808, "us_per_unit": 0.7251, "loops": 32, "reps": 3, "ms_min": 9.1797, "ms_max": 9.3660, "hash": "fa50fd78421c1ddf"},
+  {"case": "map_army", "n": 12800, "threads": 16, "ms_per_loop": 7.9326, "us_per_unit": 0.6197, "loops": 32, "reps": 3, "ms_min": 7.8282, "ms_max": 8.1625, "hash": "fa50fd78421c1ddf"}
+]}

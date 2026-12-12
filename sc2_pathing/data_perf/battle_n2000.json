@@ -1,0 +1,1079 @@
+{
+"n": 2000,
+"step": 8,
+"spacing": 0.8049844718999243,
+"sep": 30.112150617748295,
+"rec": [
+{
+"loop": 16,
+"phase": "idle",
+"ms": 18.506,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 24,
+"phase": "idle",
+"ms": 14.133,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 32,
+"phase": "idle",
+"ms": 13.353,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 40,
+"phase": "idle",
+"ms": 13.788,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 48,
+"phase": "idle",
+"ms": 14.02,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 56,
+"phase": "idle",
+"ms": 12.696,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 64,
+"phase": "idle",
+"ms": 13.674,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 72,
+"phase": "idle",
+"ms": 14.219,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 80,
+"phase": "idle",
+"ms": 13.479,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 88,
+"phase": "idle",
+"ms": 15.232,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 96,
+"phase": "idle",
+"ms": 13.591,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 104,
+"phase": "idle",
+"ms": 13.808,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 112,
+"phase": "idle",
+"ms": 14.859,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 120,
+"phase": "idle",
+"ms": 13.302,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 128,
+"phase": "idle",
+"ms": 13.887,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 136,
+"phase": "idle",
+"ms": 13.548,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 144,
+"phase": "idle",
+"ms": 13.781,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 152,
+"phase": "idle",
+"ms": 13.374,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 160,
+"phase": "idle",
+"ms": 16.444,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.0
+},
+{
+"loop": 168,
+"phase": "run",
+"ms": 20.991,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 0.884
+},
+{
+"loop": 176,
+"phase": "run",
+"ms": 29.567,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.024
+},
+{
+"loop": 184,
+"phase": "run",
+"ms": 26.723,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.144
+},
+{
+"loop": 192,
+"phase": "run",
+"ms": 26.463,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.146
+},
+{
+"loop": 200,
+"phase": "run",
+"ms": 26.375,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.162
+},
+{
+"loop": 208,
+"phase": "run",
+"ms": 28.403,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.169
+},
+{
+"loop": 216,
+"phase": "run",
+"ms": 28.115,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.152
+},
+{
+"loop": 224,
+"phase": "run",
+"ms": 28.247,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.166
+},
+{
+"loop": 232,
+"phase": "run",
+"ms": 29.117,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.163
+},
+{
+"loop": 240,
+"phase": "run",
+"ms": 27.905,
+"mine": 1200,
+"theirs": 882,
+"firing": 0,
+"speed": 1.171
+},
+{
+"loop": 248,
+"phase": "run",
+"ms": 28.542,
+"mine": 1200,
+"theirs": 882,
+"firing": 1,
+"speed": 1.172
+},
+{
+"loop": 256,
+"phase": "run",
+"ms": 32.907,
+"mine": 1200,
+"theirs": 882,
+"firing": 5,
+"speed": 1.19
+},
+{
+"loop": 264,
+"phase": "run",
+"ms": 33.21,
+"mine": 1200,
+"theirs": 882,
+"firing": 9,
+"speed": 1.171
+},
+{
+"loop": 272,
+"phase": "run",
+"ms": 31.596,
+"mine": 1199,
+"theirs": 882,
+"firing": 14,
+"speed": 1.161
+},
+{
+"loop": 280,
+"phase": "run",
+"ms": 30.68,
+"mine": 1199,
+"theirs": 881,
+"firing": 27,
+"speed": 1.074
+},
+{
+"loop": 288,
+"phase": "run",
+"ms": 35.968,
+"mine": 1198,
+"theirs": 880,
+"firing": 41,
+"speed": 1.046
+},
+{
+"loop": 296,
+"phase": "run",
+"ms": 35.728,
+"mine": 1198,
+"theirs": 879,
+"firing": 52,
+"speed": 1.004
+},
+{
+"loop": 304,
+"phase": "run",
+"ms": 35.316,
+"mine": 1198,
+"theirs": 875,
+"firing": 50,
+"speed": 0.977
+},
+{
+"loop": 312,
+"phase": "run",
+"ms": 33.289,
+"mine": 1198,
+"theirs": 874,
+"firing": 51,
+"speed": 1.005
+},
+{
+"loop": 320,
+"phase": "run",
+"ms": 32.931,
+"mine": 1198,
+"theirs": 872,
+"firing": 58,
+"speed": 0.959
+},
+{
+"loop": 328,
+"phase": "run",
+"ms": 36.504,
+"mine": 1197,
+"theirs": 871,
+"firing": 68,
+"speed": 0.883
+},
+{
+"loop": 336,
+"phase": "run",
+"ms": 32.424,
+"mine": 1197,
+"theirs": 871,
+"firing": 64,
+"speed": 0.882
+},
+{
+"loop": 344,
+"phase": "run",
+"ms": 38.067,
+"mine": 1195,
+"theirs": 870,
+"firing": 66,
+"speed": 0.857
+},
+{
+"loop": 352,
+"phase": "run",
+"ms": 36.865,
+"mine": 1193,
+"theirs": 869,
+"firing": 72,
+"speed": 0.827
+},
+{
+"loop": 360,
+"phase": "run",
+"ms": 35.054,
+"mine": 1191,
+"theirs": 869,
+"firing": 76,
+"speed": 0.809
+},
+{
+"loop": 368,
+"phase": "run",
+"ms": 35.584,
+"mine": 1191,
+"theirs": 869,
+"firing": 81,
+"speed": 0.73
+},
+{
+"loop": 376,
+"phase": "run",
+"ms": 35.21,
+"mine": 1188,
+"theirs": 869,
+"firing": 90,
+"speed": 0.719
+},
+{
+"loop": 384,
+"phase": "run",
+"ms": 38.865,
+"mine": 1188,
+"theirs": 869,
+"firing": 96,
+"speed": 0.673
+},
+{
+"loop": 392,
+"phase": "run",
+"ms": 44.069,
+"mine": 1187,
+"theirs": 869,
+"firing": 110,
+"speed": 0.622
+},
+{
+"loop": 400,
+"phase": "run",
+"ms": 43.533,
+"mine": 1187,
+"theirs": 869,
+"firing": 109,
+"speed": 0.575
+},
+{
+"loop": 408,
+"phase": "run",
+"ms": 45.064,
+"mine": 1187,
+"theirs": 868,
+"firing": 115,
+"speed": 0.563
+},
+{
+"loop": 416,
+"phase": "run",
+"ms": 47.222,
+"mine": 1187,
+"theirs": 867,
+"firing": 119,
+"speed": 0.489
+},
+{
+"loop": 424,
+"phase": "run",
+"ms": 44.729,
+"mine": 1187,
+"theirs": 867,
+"firing": 123,
+"speed": 0.463
+},
+{
+"loop": 432,
+"phase": "run",
+"ms": 38.848,
+"mine": 1187,
+"theirs": 867,
+"firing": 121,
+"speed": 0.451
+},
+{
+"loop": 440,
+"phase": "run",
+"ms": 48.728,
+"mine": 1187,
+"theirs": 864,
+"firing": 119,
+"speed": 0.42
+},
+{
+"loop": 448,
+"phase": "run",
+"ms": 44.303,
+"mine": 1186,
+"theirs": 862,
+"firing": 124,
+"speed": 0.419
+},
+{
+"loop": 456,
+"phase": "run",
+"ms": 47.612,
+"mine": 1186,
+"theirs": 861,
+"firing": 128,
+"speed": 0.386
+},
+{
+"loop": 464,
+"phase": "run",
+"ms": 35.949,
+"mine": 1186,
+"theirs": 859,
+"firing": 134,
+"speed": 0.377
+},
+{
+"loop": 472,
+"phase": "run",
+"ms": 39.245,
+"mine": 1185,
+"theirs": 855,
+"firing": 136,
+"speed": 0.341
+},
+{
+"loop": 480,
+"phase": "run",
+"ms": 44.487,
+"mine": 1185,
+"theirs": 853,
+"firing": 129,
+"speed": 0.316
+},
+{
+"loop": 488,
+"phase": "run",
+"ms": 41.796,
+"mine": 1185,
+"theirs": 853,
+"firing": 145,
+"speed": 0.318
+},
+{
+"loop": 496,
+"phase": "run",
+"ms": 44.171,
+"mine": 1185,
+"theirs": 850,
+"firing": 145,
+"speed": 0.325
+},
+{
+"loop": 504,
+"phase": "run",
+"ms": 40.509,
+"mine": 1184,
+"theirs": 849,
+"firing": 139,
+"speed": 0.316
+},
+{
+"loop": 512,
+"phase": "run",
+"ms": 37.558,
+"mine": 1183,
+"theirs": 849,
+"firing": 142,
+"speed": 0.32
+},
+{
+"loop": 520,
+"phase": "run",
+"ms": 45.635,
+"mine": 1183,
+"theirs": 848,
+"firing": 145,
+"speed": 0.326
+},
+{
+"loop": 528,
+"phase": "run",
+"ms": 44.126,
+"mine": 1182,
+"theirs": 847,
+"firing": 148,
+"speed": 0.302
+},
+{
+"loop": 536,
+"phase": "run",
+"ms": 42.179,
+"mine": 1182,
+"theirs": 846,
+"firing": 151,
+"speed": 0.299
+},
+{
+"loop": 544,
+"phase": "run",
+"ms": 37.815,
+"mine": 1181,
+"theirs": 845,
+"firing": 148,
+"speed": 0.296
+},
+{
+"loop": 552,
+"phase": "run",
+"ms": 38.592,
+"mine": 1181,
+"theirs": 844,
+"firing": 159,
+"speed": 0.297
+},
+{
+"loop": 560,
+"phase": "run",
+"ms": 38.221,
+"mine": 1181,
+"theirs": 843,
+"firing": 155,
+"speed": 0.296
+},
+{
+"loop": 568,
+"phase": "run",
+"ms": 39.381,
+"mine": 1181,
+"theirs": 842,
+"firing": 155,
+"speed": 0.279
+},
+{
+"loop": 576,
+"phase": "run",
+"ms": 42.348,
+"mine": 1181,
+"theirs": 839,
+"firing": 153,
+"speed": 0.304
+},
+{
+"loop": 584,
+"phase": "run",
+"ms": 39.754,
+"mine": 1181,
+"theirs": 837,
+"firing": 160,
+"speed": 0.307
+},
+{
+"loop": 592,
+"phase": "run",
+"ms": 40.526,
+"mine": 1181,
+"theirs": 837,
+"firing": 160,
+"speed": 0.303
+},
+{
+"loop": 600,
+"phase": "run",
+"ms": 45.922,
+"mine": 1181,
+"theirs": 834,
+"firing": 155,
+"speed": 0.339
+},
+{
+"loop": 608,
+"phase": "run",
+"ms": 42.322,
+"mine": 1180,
+"theirs": 833,
+"firing": 151,
+"speed": 0.298
+},
+{
+"loop": 616,
+"phase": "run",
+"ms": 40.295,
+"mine": 1180,
+"theirs": 833,
+"firing": 161,
+"speed": 0.297
+},
+{
+"loop": 624,
+"phase": "run",
+"ms": 43.194,
+"mine": 1180,
+"theirs": 832,
+"firing": 161,
+"speed": 0.274
+},
+{
+"loop": 632,
+"phase": "run",
+"ms": 43.082,
+"mine": 1180,
+"theirs": 831,
+"firing": 156,
+"speed": 0.283
+},
+{
+"loop": 640,
+"phase": "run",
+"ms": 49.816,
+"mine": 1180,
+"theirs": 831,
+"firing": 163,
+"speed": 0.28
+},
+{
+"loop": 648,
+"phase": "run",
+"ms": 49.206,
+"mine": 1180,
+"theirs": 830,
+"firing": 169,
+"speed": 0.285
+},
+{
+"loop": 656,
+"phase": "run",
+"ms": 50.208,
+"mine": 1180,
+"theirs": 830,
+"firing": 164,
+"speed": 0.291
+},
+{
+"loop": 664,
+"phase": "run",
+"ms": 53.808,
+"mine": 1180,
+"theirs": 828,
+"firing": 170,
+"speed": 0.271
+},
+{
+"loop": 672,
+"phase": "run",
+"ms": 58.423,
+"mine": 1180,
+"theirs": 826,
+"firing": 164,
+"speed": 0.255
+},
+{
+"loop": 680,
+"phase": "run",
+"ms": 37.259,
+"mine": 1180,
+"theirs": 826,
+"firing": 170,
+"speed": 0.271
+},
+{
+"loop": 688,
+"phase": "run",
+"ms": 36.759,
+"mine": 1180,
+"theirs": 825,
+"firing": 168,
+"speed": 0.283
+},
+{
+"loop": 696,
+"phase": "run",
+"ms": 39.873,
+"mine": 1180,
+"theirs": 823,
+"firing": 177,
+"speed": 0.261
+},
+{
+"loop": 704,
+"phase": "run",
+"ms": 41.407,
+"mine": 1180,
+"theirs": 823,
+"firing": 165,
+"speed": 0.275
+},
+{
+"loop": 712,
+"phase": "run",
+"ms": 36.115,
+"mine": 1180,
+"theirs": 823,
+"firing": 180,
+"speed": 0.264
+},
+{
+"loop": 720,
+"phase": "run",
+"ms": 35.784,
+"mine": 1180,
+"theirs": 822,
+"firing": 181,
+"speed": 0.251
+},
+{
+"loop": 728,
+"phase": "run",
+"ms": 34.301,
+"mine": 1180,
+"theirs": 822,
+"firing": 185,
+"speed": 0.254
+},
+{
+"loop": 736,
+"phase": "run",
+"ms": 34.016,
+"mine": 1180,
+"theirs": 821,
+"firing": 184,
+"speed": 0.235
+},
+{
+"loop": 744,
+"phase": "run",
+"ms": 33.426,
+"mine": 1180,
+"theirs": 821,
+"firing": 187,
+"speed": 0.227
+},
+{
+"loop": 752,
+"phase": "run",
+"ms": 34.504,
+"mine": 1180,
+"theirs": 821,
+"firing": 197,
+"speed": 0.23
+},
+{
+"loop": 760,
+"phase": "run",
+"ms": 38.473,
+"mine": 1180,
+"theirs": 820,
+"firing": 190,
+"speed": 0.232
+},
+{
+"loop": 768,
+"phase": "run",
+"ms": 33.65,
+"mine": 1180,
+"theirs": 820,
+"firing": 192,
+"speed": 0.213
+},
+{
+"loop": 776,
+"phase": "run",
+"ms": 37.918,
+"mine": 1180,
+"theirs": 820,
+"firing": 195,
+"speed": 0.225
+},
+{
+"loop": 784,
+"phase": "run",
+"ms": 34.463,
+"mine": 1180,
+"theirs": 819,
+"firing": 193,
+"speed": 0.232
+},
+{
+"loop": 792,
+"phase": "run",
+"ms": 32.917,
+"mine": 1180,
+"theirs": 819,
+"firing": 197,
+"speed": 0.239
+},
+{
+"loop": 800,
+"phase": "run",
+"ms": 35.752,
+"mine": 1179,
+"theirs": 818,
+"firing": 194,
+"speed": 0.23
+},
+{
+"loop": 808,
+"phase": "run",
+"ms": 35.791,
+"mine": 1179,
+"theirs": 818,
+"firing": 198,
+"speed": 0.229
+},
+{
+"loop": 816,
+"phase": "run",
+"ms": 35.728,
+"mine": 1178,
+"theirs": 818,
+"firing": 196,
+"speed": 0.226
+},
+{
+"loop": 824,
+"phase": "run",
+"ms": 35.321,
+"mine": 1178,
+"theirs": 817,
+"firing": 201,
+"speed": 0.223
+},
+{
+"loop": 832,
+"phase": "run",
+"ms": 38.799,
+"mine": 1178,
+"theirs": 815,
+"firing": 193,
+"speed": 0.212
+},
+{
+"loop": 840,
+"phase": "run",
+"ms": 38.03,
+"mine": 1177,
+"theirs": 814,
+"firing": 200,
+"speed": 0.234
+},
+{
+"loop": 848,
+"phase": "run",
+"ms": 39.316,
+"mine": 1177,
+"theirs": 814,
+"firing": 199,
+"speed": 0.198
+},
+{
+"loop": 856,
+"phase": "run",
+"ms": 35.61,
+"mine": 1177,
+"theirs": 814,
+"firing": 198,
+"speed": 0.21
+},
+{
+"loop": 864,
+"phase": "run",
+"ms": 37.831,
+"mine": 1177,
+"theirs": 812,
+"firing": 192,
+"speed": 0.209
+},
+{
+"loop": 872,
+"phase": "run",
+"ms": 38.424,
+"mine": 1175,
+"theirs": 811,
+"firing": 194,
+"speed": 0.214
+},
+{
+"loop": 880,
+"phase": "run",
+"ms": 36.443,
+"mine": 1174,
+"theirs": 811,
+"firing": 197,
+"speed": 0.209
+},
+{
+"loop": 888,
+"phase": "run",
+"ms": 37.513,
+"mine": 1174,
+"theirs": 811,
+"firing": 202,
+"speed": 0.207
+},
+{
+"loop": 896,
+"phase": "run",
+"ms": 37.156,
+"mine": 1174,
+"theirs": 809,
+"firing": 203,
+"speed": 0.202
+},
+{
+"loop": 904,
+"phase": "run",
+"ms": 37.639,
+"mine": 1173,
+"theirs": 809,
+"firing": 206,
+"speed": 0.189
+},
+{
+"loop": 912,
+"phase": "run",
+"ms": 36.026,
+"mine": 1173,
+"theirs": 809,
+"firing": 211,
+"speed": 0.187
+},
+{
+"loop": 920,
+"phase": "run",
+"ms": 34.595,
+"mine": 1172,
+"theirs": 809,
+"firing": 204,
+"speed": 0.175
+},
+{
+"loop": 928,
+"phase": "run",
+"ms": 34.927,
+"mine": 1172,
+"theirs": 809,
+"firing": 209,
+"speed": 0.183
+},
+{
+"loop": 936,
+"phase": "run",
+"ms": 39.798,
+"mine": 1171,
+"theirs": 809,
+"firing": 208,
+"speed": 0.176
+},
+{
+"loop": 944,
+"phase": "run",
+"ms": 35.259,
+"mine": 1171,
+"theirs": 809,
+"firing": 209,
+"speed": 0.181
+},
+{
+"loop": 952,
+"phase": "run",
+"ms": 35.302,
+"mine": 1169,
+"theirs": 809,
+"firing": 200,
+"speed": 0.171
+},
+{
+"loop": 960,
+"phase": "run",
+"ms": 35.287,
+"mine": 1169,
+"theirs": 809,
+"firing": 200,
+"speed": 0.178
+}
+]
+}

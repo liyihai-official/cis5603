@@ -1,0 +1,18 @@
+{"label": "cpp-fx-pureint", "reps": 5, "results": [
+  {"case": "flat_move", "n": 100, "ms_per_loop": 0.1251, "us_per_unit": 1.251, "loops": 60, "reps": 5, "ms_min": 0.1240, "ms_max": 0.1397},
+  {"case": "flat_move", "n": 400, "ms_per_loop": 0.3890, "us_per_unit": 0.973, "loops": 30, "reps": 5, "ms_min": 0.3696, "ms_max": 0.4123},
+  {"case": "flat_move", "n": 1600, "ms_per_loop": 1.2621, "us_per_unit": 0.789, "loops": 12, "reps": 5, "ms_min": 1.2045, "ms_max": 1.2811},
+  {"case": "flat_move", "n": 3200, "ms_per_loop": 2.5589, "us_per_unit": 0.800, "loops": 8, "reps": 5, "ms_min": 2.4590, "ms_max": 2.6370},
+  {"case": "flat_cross", "n": 100, "ms_per_loop": 0.0920, "us_per_unit": 0.920, "loops": 60, "reps": 5, "ms_min": 0.0846, "ms_max": 0.0961},
+  {"case": "flat_cross", "n": 400, "ms_per_loop": 0.2845, "us_per_unit": 0.711, "loops": 30, "reps": 5, "ms_min": 0.2730, "ms_max": 0.2993},
+  {"case": "flat_cross", "n": 1600, "ms_per_loop": 0.9821, "us_per_unit": 0.614, "loops": 12, "reps": 5, "ms_min": 0.9663, "ms_max": 1.0096},
+  {"case": "flat_cross", "n": 3200, "ms_per_loop": 2.0164, "us_per_unit": 0.630, "loops": 8, "reps": 5, "ms_min": 1.9994, "ms_max": 2.0499},
+  {"case": "flat_idle", "n": 400, "ms_per_loop": 0.0865, "us_per_unit": 0.216, "loops": 30, "reps": 5, "ms_min": 0.0815, "ms_max": 0.1015},
+  {"case": "flat_idle", "n": 1600, "ms_per_loop": 0.3236, "us_per_unit": 0.202, "loops": 12, "reps": 5, "ms_min": 0.3188, "ms_max": 0.3427},
+  {"case": "flat_mixed", "n": 400, "ms_per_loop": 0.1494, "us_per_unit": 0.373, "loops": 30, "reps": 5, "ms_min": 0.1462, "ms_max": 0.1542},
+  {"case": "flat_mixed", "n": 1600, "ms_per_loop": 0.5765, "us_per_unit": 0.360, "loops": 12, "reps": 5, "ms_min": 0.5669, "ms_max": 0.5813},
+  {"case": "flat_mixed", "n": 3200, "ms_per_loop": 1.2132, "us_per_unit": 0.379, "loops": 8, "reps": 5, "ms_min": 1.1815, "ms_max": 1.2731},
+  {"case": "map_trip", "n": 48, "ms_per_loop": 0.0901, "us_per_unit": 1.878, "loops": 60, "reps": 5, "ms_min": 0.0874, "ms_max": 0.0992},
+  {"case": "map_trip", "n": 200, "ms_per_loop": 0.4029, "us_per_unit": 2.015, "loops": 60, "reps": 5, "ms_min": 0.3873, "ms_max": 0.4277},
+  {"case": "map_trip", "n": 800, "ms_per_loop": 1.9217, "us_per_unit": 2.402, "loops": 20, "reps": 5, "ms_min": 1.8535, "ms_max": 2.0019}
+]}

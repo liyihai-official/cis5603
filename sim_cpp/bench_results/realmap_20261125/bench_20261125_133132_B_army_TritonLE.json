@@ -1,0 +1,4 @@
+{"label": "B_army_TritonLE", "reps": 3, "fixed": true, "colored": true, "results": [
+  {"case": "map_army", "n": 3200, "threads": 1, "ms_per_loop": 4.7094, "us_per_unit": 1.4717, "loops": 32, "reps": 3, "ms_min": 4.6661, "ms_max": 5.8535, "hash": "1bfda8187f934072"},
+  {"case": "map_army", "n": 3200, "threads": 16, "ms_per_loop": 1.6997, "us_per_unit": 0.5311, "loops": 32, "reps": 3, "ms_min": 1.6101, "ms_max": 1.8719, "hash": "1bfda8187f934072"}
+]}

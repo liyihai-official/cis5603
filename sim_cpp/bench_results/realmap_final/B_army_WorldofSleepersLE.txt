@@ -1,0 +1,8 @@
+﻿| case | units | threads | ms/loop (median) | min~max | us/unit | of 44.6 ms budget | speedup vs 1 thr | same state |
+|---|---|---|---|---|---|---|---|---|
+| map_army | 3200 | 1 | 4.990 | 4.863~5.166 | 1.559 | 11.2% | 1.00x | yes |
+    phases ms/loop: sgrid 0.012 advance 1.500 pairs 0.614 collide 1.489 static 1.215 grids 0.000 arrival 0.000 rules 0.033 p.agrid 0.019 p.mark 0.008 p.search 0.558 p.write 0.011 blocks 0.027 a.walk 0.000 arr.grid 0.000 a.plan 0.709 a.look 0.636 | repairs 0 | per loop: full 0.64 local 3.64 (far 12 aff 316 per update) relayouts 0/0 | path per loop: plan 397.5 (A* 7.2, reuse 390.3) pops 850 look 3180 | blocks per loop: rebuild 0.44 update 3.56 (moved 23 per update) | first loop 92.81 ms (A* 3200, pops 362240, plan cpu 86.69 ms)
+| map_army | 3200 | 16 | 1.792 | 1.721~1.847 | 0.560 | 4.0% | 2.78x | yes |
+    phases ms/loop: sgrid 0.044 advance 0.293 pairs 0.304 collide 0.649 static 0.491 grids 0.000 arrival 0.000 rules 0.011 p.agrid 0.033 p.mark 0.010 p.search 0.175 p.write 0.034 blocks 0.115 a.walk 0.012 arr.grid 0.000 a.plan 1.596 a.look 0.930 | repairs 0 | per loop: full 0.64 local 3.64 (far 12 aff 316 per update) relayouts 0/0 | path per loop: plan 397.5 (A* 7.2, reuse 390.3) pops 850 look 3180 | blocks per loop: rebuild 0.44 update 3.56 (moved 23 per update) | first loop 16.67 ms (A* 3200, pops 362240, plan cpu 202.67 ms)
+
+[saved] <repo>\sim_cpp\bench_results\realmap_final\bench_20261125_133726_B_army_WorldofSleepersLE.json

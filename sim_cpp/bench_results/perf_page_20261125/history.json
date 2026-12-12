@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "units": 100,
+   "pairwise_ms": 7.6,
+   "grid_ms": 4.8,
+   "speedup": 1.58
+  },
+  {
+   "units": 200,
+   "pairwise_ms": 27.6,
+   "grid_ms": 9.7,
+   "speedup": 2.85
+  },
+  {
+   "units": 400,
+   "pairwise_ms": 111.5,
+   "grid_ms": 22.4,
+   "speedup": 4.98
+  }
+ ],
+ "meta": [
+  {
+   "label": "Source",
+   "value": "sc2_pathing/REPORT_CONTEXT.md, section 7.2 (Python simulator, pairwise vs spatial grid, flat zergling groups); measured before the grid replaced the pairwise code, not in the same window as the other datasets"
+  }
+ ]
+}

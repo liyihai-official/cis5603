@@ -1,0 +1,7 @@
+{"label": "A_army_serial", "reps": 3, "fixed": true, "colored": false, "results": [
+  {"case": "map_army", "n": 800, "threads": 1, "ms_per_loop": 0.8673, "us_per_unit": 1.0841, "loops": 32, "reps": 3, "ms_min": 0.8380, "ms_max": 0.9762, "hash": "61ec8739a5961afb"},
+  {"case": "map_army", "n": 1600, "threads": 1, "ms_per_loop": 2.0699, "us_per_unit": 1.2937, "loops": 32, "reps": 3, "ms_min": 1.9701, "ms_max": 2.1264, "hash": "50eed32f4387d79d"},
+  {"case": "map_army", "n": 3200, "threads": 1, "ms_per_loop": 5.1944, "us_per_unit": 1.6232, "loops": 32, "reps": 3, "ms_min": 5.1529, "ms_max": 5.2037, "hash": "636bd6b81359f33d"},
+  {"case": "map_army", "n": 6400, "threads": 1, "ms_per_loop": 15.3960, "us_per_unit": 2.4056, "loops": 32, "reps": 3, "ms_min": 15.1895, "ms_max": 15.5000, "hash": "1098608e4d7c153f"},
+  {"case": "map_army", "n": 12800, "threads": 1, "ms_per_loop": 42.3190, "us_per_unit": 3.3062, "loops": 32, "reps": 3, "ms_min": 42.0961, "ms_max": 43.0096, "hash": "acdbb36fd6a82f3e"}
+]}

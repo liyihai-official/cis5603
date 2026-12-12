@@ -1,0 +1,42 @@
+#!/bin/bash -l
+# 扩展性测试（两个编译器各约 30~60 分钟）。正式计时用 capacity 队列：debug 队列的节点不独占，别人的作业可能同时在跑。
+# 在解包后的根目录（有 sim_cpp/ 和 sc2_pathing/ 的那一层）提交：
+#   qsub -A <你的项目名> sim_cpp/portable/job_scale.pbs
+# 只测一个编译器：qsub -A <项目名> -v COMPILERS=icpx sim_cpp/portable/job_scale.pbs
+#PBS -N sim_scale
+#PBS -l select=1
+#PBS -l walltime=03:00:00
+#PBS -l filesystems=flare
+#PBS -l place=scatter
+#PBS -k doe
+#PBS -q capacity
+
+cd "$PBS_O_WORKDIR"
+KIT="$PBS_O_WORKDIR/sim_cpp/portable"
+RES="$PBS_O_WORKDIR/results_scale_$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$RES"
+bash "$KIT/hwinfo.sh" > "$RES/hwinfo.txt" 2>&1
+
+# Aurora：0 号和 52 号物理核留给系统，可用 102 个物理核。每个物理核一个线程，先排满 socket 0 再到 socket 1（close）
+export OMP_PLACES="{1}:51:1,{53}:51:1"
+export OMP_PROC_BIND=close
+THREADS="1 2 4 8 16 26 51 102"
+
+for b in ${COMPILERS:-icpx gcc}; do
+    BIN="$PBS_O_WORKDIR/sim_cpp/build-$b/sim_cpp"
+    OO="$PBS_O_WORKDIR/sim_cpp/build-$b/omp_overhead"
+    [ -x "$BIN" ] || { echo "没有 $BIN（先运行 sim_cpp/portable/build.sh）"; continue; }
+    echo "===== $b"
+    HBM=1 bash "$KIT/scale.sh" "$BIN" "$OO" "$RES/$b" "$THREADS"
+done
+
+# 对照：两个插槽一开始就都用上（spread），只测 tile_cross 的强扩展
+export OMP_PROC_BIND=spread
+b=${COMPILERS:-icpx gcc}; b=${b%% *}
+if [ -x "$PBS_O_WORKDIR/sim_cpp/build-$b/sim_cpp" ]; then
+    "$PBS_O_WORKDIR/sim_cpp/build-$b/sim_cpp" bench --fixed --colored --scale --reps 3 --only tile_cross --sizes 51200 409600 \
+        --threads $THREADS --out-dir "$RES/$b/spread" --label spread > "$RES/$b/spread.log" 2>&1
+fi
+
+tar czf "$RES.tar.gz" -C "$PBS_O_WORKDIR" "$(basename "$RES")"
+echo "结果：$RES.tar.gz"

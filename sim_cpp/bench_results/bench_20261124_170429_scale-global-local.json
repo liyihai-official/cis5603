@@ -1,0 +1,22 @@
+{"label": "scale-global-local", "reps": 3, "fixed": true, "colored": false, "results": [
+  {"case": "tile_cross", "n": 3200, "threads": 1, "ms_per_loop": 2.0984, "us_per_unit": 0.6557, "loops": 8, "reps": 3, "ms_min": 2.0698, "ms_max": 2.1507, "hash": "2c5d3ff1f1f39a53"},
+  {"case": "tile_cross", "n": 6400, "threads": 1, "ms_per_loop": 5.6612, "us_per_unit": 0.8846, "loops": 20, "reps": 3, "ms_min": 5.6284, "ms_max": 5.8229, "hash": "1b6f96451a595a2f"},
+  {"case": "tile_cross", "n": 12800, "threads": 1, "ms_per_loop": 12.0063, "us_per_unit": 0.9380, "loops": 20, "reps": 3, "ms_min": 11.8010, "ms_max": 12.5809, "hash": "dbd6ea7588989cc3"},
+  {"case": "tile_cross", "n": 25600, "threads": 1, "ms_per_loop": 25.9397, "us_per_unit": 1.0133, "loops": 20, "reps": 3, "ms_min": 25.8734, "ms_max": 25.9629, "hash": "a83a9a20ed70c113"},
+  {"case": "tile_cross", "n": 51200, "threads": 1, "ms_per_loop": 58.8917, "us_per_unit": 1.1502, "loops": 20, "reps": 3, "ms_min": 58.5088, "ms_max": 59.5380, "hash": "7c08178a5fd0b303"},
+  {"case": "tile_mixed", "n": 3200, "threads": 1, "ms_per_loop": 1.1700, "us_per_unit": 0.3656, "loops": 8, "reps": 3, "ms_min": 1.1502, "ms_max": 1.1739, "hash": "fb98af2d3ba090a3"},
+  {"case": "tile_mixed", "n": 6400, "threads": 1, "ms_per_loop": 2.7793, "us_per_unit": 0.4343, "loops": 20, "reps": 3, "ms_min": 2.7768, "ms_max": 2.8602, "hash": "30569e8de974164b"},
+  {"case": "tile_mixed", "n": 12800, "threads": 1, "ms_per_loop": 5.9543, "us_per_unit": 0.4652, "loops": 20, "reps": 3, "ms_min": 5.8328, "ms_max": 6.0225, "hash": "b5fdb0f05df176a3"},
+  {"case": "tile_mixed", "n": 25600, "threads": 1, "ms_per_loop": 12.4068, "us_per_unit": 0.4846, "loops": 20, "reps": 3, "ms_min": 12.1779, "ms_max": 12.4722, "hash": "96402d0772a5fd03"},
+  {"case": "tile_mixed", "n": 51200, "threads": 1, "ms_per_loop": 28.3731, "us_per_unit": 0.5542, "loops": 20, "reps": 3, "ms_min": 27.7064, "ms_max": 30.0835, "hash": "8b4d2429406f9fc3"},
+  {"case": "tile_sparse", "n": 3200, "threads": 1, "ms_per_loop": 0.7802, "us_per_unit": 0.2438, "loops": 8, "reps": 3, "ms_min": 0.7321, "ms_max": 0.8054, "hash": "b22db1c9ce010803"},
+  {"case": "tile_sparse", "n": 6400, "threads": 1, "ms_per_loop": 1.8918, "us_per_unit": 0.2956, "loops": 20, "reps": 3, "ms_min": 1.8459, "ms_max": 1.8938, "hash": "cdfc22182d0d7003"},
+  {"case": "tile_sparse", "n": 12800, "threads": 1, "ms_per_loop": 4.4135, "us_per_unit": 0.3448, "loops": 20, "reps": 3, "ms_min": 4.0242, "ms_max": 4.8513, "hash": "d5b37df611fbaac3"},
+  {"case": "tile_sparse", "n": 25600, "threads": 1, "ms_per_loop": 8.9750, "us_per_unit": 0.3506, "loops": 20, "reps": 3, "ms_min": 8.8658, "ms_max": 9.3405, "hash": "1dcaacbe51ed2013"},
+  {"case": "tile_sparse", "n": 51200, "threads": 1, "ms_per_loop": 19.3163, "us_per_unit": 0.3773, "loops": 20, "reps": 3, "ms_min": 19.3029, "ms_max": 19.7594, "hash": "8d6d24f84fbdce83"},
+  {"case": "tile_hetero", "n": 3200, "threads": 1, "ms_per_loop": 1.8183, "us_per_unit": 0.5682, "loops": 8, "reps": 3, "ms_min": 1.8140, "ms_max": 1.8512, "hash": "22d753f34f2c9471"},
+  {"case": "tile_hetero", "n": 6400, "threads": 1, "ms_per_loop": 5.1148, "us_per_unit": 0.7992, "loops": 20, "reps": 3, "ms_min": 4.9735, "ms_max": 5.4428, "hash": "fb89fbcf4c740da9"},
+  {"case": "tile_hetero", "n": 12800, "threads": 1, "ms_per_loop": 10.6143, "us_per_unit": 0.8292, "loops": 20, "reps": 3, "ms_min": 10.5281, "ms_max": 11.2311, "hash": "5d1c0a8494dcd5e2"},
+  {"case": "tile_hetero", "n": 25600, "threads": 1, "ms_per_loop": 23.2551, "us_per_unit": 0.9084, "loops": 20, "reps": 3, "ms_min": 23.0362, "ms_max": 24.1144, "hash": "11c39472b9275a62"},
+  {"case": "tile_hetero", "n": 51200, "threads": 1, "ms_per_loop": 52.2773, "us_per_unit": 1.0210, "loops": 20, "reps": 3, "ms_min": 51.9669, "ms_max": 52.5253, "hash": "de63ac2cd97c7795"}
+]}

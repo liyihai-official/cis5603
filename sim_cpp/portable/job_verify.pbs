@@ -1,0 +1,32 @@
+#!/bin/bash -l
+# 跨平台逐位一致检查（约 20~30 分钟）。在解包后的根目录（有 sim_cpp/ 和 sc2_pathing/ 的那一层）提交：
+#   qsub -A <你的项目名> sim_cpp/portable/job_verify.pbs
+#PBS -N sim_verify
+#PBS -l select=1
+#PBS -l walltime=00:50:00
+#PBS -l filesystems=flare
+#PBS -l place=scatter
+#PBS -k doe
+#PBS -q debug
+
+cd "$PBS_O_WORKDIR"
+KIT="$PBS_O_WORKDIR/sim_cpp/portable"
+RES="$PBS_O_WORKDIR/results_verify_$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$RES"
+bash "$KIT/hwinfo.sh" > "$RES/hwinfo.txt" 2>&1
+
+# Aurora：0 号和 52 号物理核留给系统；每个物理核一个线程，先排满 socket 0 的 51 个核再到 socket 1
+export OMP_PLACES="{1}:51:1,{53}:51:1"
+export OMP_PROC_BIND=close
+
+for b in ${COMPILERS:-icpx gcc icpx-fast gcc-fast}; do
+    BIN="$PBS_O_WORKDIR/sim_cpp/build-$b/sim_cpp"
+    [ -x "$BIN" ] || { echo "没有 $BIN（先运行 sim_cpp/portable/build.sh）"; continue; }
+    echo "===== $b"
+    bash "$KIT/verify.sh" "$BIN" "$RES/$b" 102
+done
+
+# 轨迹 CSV 很多，只保留检查结果；打包带回
+find "$RES" -name '*.csv' -delete
+tar czf "$RES.tar.gz" -C "$PBS_O_WORKDIR" "$(basename "$RES")"
+echo "结果：$RES.tar.gz"
