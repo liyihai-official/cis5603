@@ -76,4 +76,8 @@ The in-game experiments (collection scripts, scenarios and options) are describe
 - **Raw in-game recordings** (unit trajectories, about 130 MB). Whether they may be redistributed under Blizzard's terms has not been checked. Without them, `sim_compare.py`, `check_port.py` and `sim_cpp/tools/compare_exact.py` cannot run, because the Python reference rebuilds each scenario from the recording. The hash check above does not need them.
 - **Simulator outputs and build files**, which can be regenerated.
 
+## License
+
+The code and result files written for this project are released under the MIT License (`LICENSE`). The patches in `lg_lacam_parallel/` modify the upstream LG code, which has its own MIT licence (`lg_lacam_parallel/LICENCE-upstream.txt`, © 2025 AIST).
+
 StarCraft II is a trademark of Blizzard Entertainment, Inc. This project is not affiliated with or endorsed by Blizzard.
