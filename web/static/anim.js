@@ -69,7 +69,7 @@
         stop: function () { clearTimeout(timer); timer = null; }
       };
     }
-    var runners = [runner("grid", data.grid, addCell, 75, 1800), runner("mesh", data.mesh, addTri, 280, 1400)];
+    var runners = [runner("grid", data.grid, addCell, 45, 1800), runner("mesh", data.mesh, addTri, 110, 1800)];
 
     function label() {
       btn.innerHTML = playing

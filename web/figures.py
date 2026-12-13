@@ -43,20 +43,28 @@ def _json(p):
 
 # ------------------------------------------------------------------ 0. grid vs. navigation mesh
 def toy_map():
-    """The small synthetic map of the report's Figure 3 (not game data)."""
-    w, h = 34, 20
+    """A synthetic map (not game data): blocks, a few staircase walls that become 45-degree edges in the
+    mesh, and narrow passages, so that both searches have something to do."""
+    w, h = 48, 28
     W = [[True] * w for _ in range(h)]
-    for y in range(4, 16):
-        for x in range(12, 17):
-            W[y][x] = False
-    for k in range(9):                       # a staircase wall: a 45-degree edge in the mesh
-        for x in range(22 + k, 25 + k):
-            W[3 + k][x] = False
     for x in range(w):
         W[0][x] = W[h - 1][x] = False
     for y in range(h):
         W[y][0] = W[y][w - 1] = False
-    return W
+    blocks = [(8, 4, 11, 17), (8, 20, 20, 23), (16, 8, 22, 12), (25, 15, 28, 27), (31, 1, 34, 10),
+              (36, 14, 44, 17), (40, 17, 43, 23), (14, 13, 17, 17)]
+    for x0, y0, x1, y1 in blocks:
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                W[y][x] = False
+    stairs = [(20, 3, 7, 1, 3), (29, 17, 6, -1, 3), (36, 4, 8, 1, 2)]   # x0, y0, steps, direction, thickness
+    for x0, y0, n, dx, th in stairs:
+        for k in range(n):
+            for t in range(th):
+                x = x0 + dx * k + t
+                if 0 < y0 + k < h - 1 and 0 < x < w - 1:
+                    W[y0 + k][x] = False
+    return W, (3, 3), (45, 24)
 
 
 def grid_astar(W, s, g):
@@ -101,9 +109,8 @@ def navmesh():
     sys.path.insert(0, str(REPO / "sc2_pathing"))
     from sim.navmesh import NavMesh, extract_loops, simplify_loop
 
-    W = toy_map()
+    W, s, g = toy_map()
     h, w = len(W), len(W[0])
-    s, g = (3, 3), (30, 16)
     gpath, expanded, gorder = grid_astar(W, s, g)
     mesh = NavMesh(W, [simplify_loop(lp) for lp in extract_loops(W)])
     start, goal = (s[0] + 0.5, s[1] + 0.5), (g[0] + 0.5, g[1] + 0.5)
@@ -127,9 +134,9 @@ def navmesh():
     n_tri = len(mesh.tv)
     in_corr = set(corr["tris"]) if corr else set()
 
-    S = 11                    # px per cell (two panels fill the 768 px content width)
+    GAP, TOP = 24, 30
+    S = (768 - GAP) / 2 / w   # px per cell: the two panels fill the 768 px content width
     PW, PH = w * S, h * S     # one panel
-    GAP, TOP = 20, 30
     f = Fig(2 * PW + GAP, PH + TOP + 4, "fig-navmesh", "chart navmesh")
     for k in range(2):
         ox = k * (PW + GAP)
