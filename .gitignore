@@ -21,3 +21,7 @@ sc2_pathing/transcripts/
 *.pkl
 *.npz
 *.SC2Map
+
+# website build output (GitHub Actions builds it; see web/ and docs/)
+_site/
+docs/*/_build/

@@ -1,0 +1,12 @@
+{#- Language switch and a link back to the project page. Both languages use the same page names,
+    so a page links to its counterpart in docs/<other>/. -#}
+{%- set up = '../' * (pagename.count('/') + 1) -%}
+{%- set other = 'en' if doc_lang == 'zh' else 'zh' -%}
+<div class="sidebar-lang">
+  <a class="sidebar-home" href="{{ up }}../">{{ '← 项目主页' if doc_lang == 'zh' else '← Project page' }}</a>
+  <span class="sidebar-lang-switch">
+    {%- if doc_lang == 'en' %}<strong>EN</strong>{% else %}<a href="{{ up }}en/{{ pagename }}.html" hreflang="en" lang="en">EN</a>{% endif -%}
+    <span aria-hidden="true"> / </span>
+    {%- if doc_lang == 'zh' %}<strong>中文</strong>{% else %}<a href="{{ up }}zh/{{ pagename }}.html" hreflang="zh" lang="zh">中文</a>{% endif -%}
+  </span>
+</div>

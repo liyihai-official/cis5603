@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Not found · cis5603{% endblock %}
+{% block path %}404.html{% endblock %}
+{# GitHub Pages serves this file for any missing path, so resolve links from the site root #}
+{% block head_extra %}<base href="/">{% endblock %}
+{% block nav %}
+      <a href="./"><span lang="en">Project page</span><span lang="zh">项目主页</span></a>
+{% endblock %}
+{% block main %}
+<section class="chapter lost">
+  <p class="kicker">404</p>
+  <h1><span lang="en">This page does not exist.</span><span lang="zh">没有这个页面。</span></h1>
+  <p lang="en">Try the <a href="./">project page</a> or the <a href="docs/en/">documentation</a>.</p>
+  <p lang="zh">可以去<a href="./">项目主页</a>或者<a href="docs/zh/">文档</a>看看。</p>
+</section>
+{% endblock %}

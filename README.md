@@ -2,6 +2,8 @@
 
 Code and small result files for a course project (CIS 5603: Artificial Intelligence, Temple University).
 
+Project page and documentation (English and Chinese): https://cis5603.liyihai.com
+
 The project asks one question in two systems: when many agents search at the same time, where does the time go, and does parallelism help?
 
 1. **Parallel local guidance in LaCAM** (`lg_lacam_parallel/`). Local guidance runs a short windowed space-time A\* for every agent at every step of the LaCAM multi-agent pathfinding solver. We profiled it and added a batched, multi-threaded version whose results do not depend on the thread count.
@@ -17,6 +19,8 @@ The project asks one question in two systems: when many agents search at the sam
 | `sc2_pathing/port_data/` | 242 reference scenarios as language-independent JSON, plus the rule constants |
 | `sc2_pathing/data_perf/`, `sc2_pathing/bench_results/`, `sc2_pathing/sim_report.md` | In-game timing measurements, Python benchmarks, simulator accuracy table |
 | `sim_cpp/` | C++ port: `src/` (floating point and `src/fx/` fixed point), `tools/` (bit-exact comparison), `validation/`, `bench_results/`, `portable/` (Linux build and verification kit) |
+| `web/` | The project page: a template, its figures drawn from the result files above, and code excerpts cut from the sources at build time |
+| `docs/` | Documentation (Sphinx), `docs/en/` and `docs/zh/` |
 
 Comments and the READMEs inside `sc2_pathing/`, `sim_cpp/` and `lg_lacam_parallel/NOTES.md` are in Chinese; the commands in them work as written, with `<repo>` standing for this folder.
 
@@ -69,6 +73,18 @@ py -3.12 -c "import sys; sys.path.insert(0, 'sc2_pathing'); import export_scenar
 ```
 
 The in-game experiments (collection scripts, scenarios and options) are described in `sc2_pathing/README.md`.
+
+## Website
+
+`.github/workflows/pages.yml` builds the project page and both documentation languages on every push to `main` and deploys them to GitHub Pages. To build the same site locally (Python 3.10 or later):
+
+```sh
+pip install -r docs/requirements.txt
+python web/build.py --out _site
+sphinx-build -b html docs/en _site/docs/en
+sphinx-build -b html docs/zh _site/docs/zh
+python -m http.server 8000 --directory _site
+```
 
 ## Not included, and why
 

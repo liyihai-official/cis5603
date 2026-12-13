@@ -1,0 +1,410 @@
+{% extends "base.html" %}
+{# a command block: one line per command; long commands wrap with a hanging indent #}
+{% macro cmd(lines) %}<pre class="cmd wrap"><code>{% for l in lines %}<span class="l" style="--i:0ch">{{ l|e }}</span>{% endfor %}</code></pre>{% endmacro %}
+{% block nav %}
+      <a href="#summary"><span lang="en">Summary</span><span lang="zh">概要</span></a>
+      <a href="#part1"><span lang="en">LaCAM</span><span lang="zh">LaCAM</span></a>
+      <a href="#sc2"><span lang="en">StarCraft II</span><span lang="zh">星际争霸 II</span></a>
+      <a href="#path"><span lang="en">Timeline</span><span lang="zh">过程</span></a>
+      <a href="#code"><span lang="en">Code</span><span lang="zh">代码</span></a>
+{% endblock %}
+{% block main %}
+{# ================================================================== title #}
+<section class="chapter title" id="top">
+  <p class="kicker"><span lang="en">CIS 5603 Artificial Intelligence · Temple University · Fall 2026</span><span lang="zh">CIS 5603 人工智能 · 天普大学 · 2026 年秋季</span></p>
+  <h1><span lang="en">Where does the time go when many agents search?</span><span lang="zh"><span class="nb">很多智能体同时搜索时，</span><span class="nb">时间花在哪里？</span></span></h1>
+  <p class="sub"><span lang="en">Parallel local guidance in a multi-agent pathfinding solver, and ground-unit movement in StarCraft&nbsp;II — profiled, rebuilt as a deterministic simulator, and ported to fixed-point C++ with parallelism whose results do not depend on the thread count.</span><span lang="zh">多智能体寻路求解器里的并行局部引导，以及《星际争霸 II》的地面单位移动：先做性能剖析，再复现成确定性模拟器，最后移植成定点数 C++，并行结果与线程数无关。</span></p>
+  <p class="byline">Yihai Li</p>
+  <ul class="links">
+    <li><a href="{{ repo }}"><span lang="en">Source code</span><span lang="zh">源代码</span></a> <span class="dim">github.com/liyihai-official/cis5603</span></li>
+    <li><a href="docs/en/" lang="en">Documentation</a><a href="docs/zh/" lang="zh">文档</a> <span class="dim" lang="en">build, run, file formats, API</span><span class="dim" lang="zh">构建、运行、文件格式、API</span></li>
+    <li><a href="#reproduce"><span lang="en">Reproduce a result</span><span lang="zh">复现一个结果</span></a> <span class="dim" lang="en">five commands, no game install</span><span class="dim" lang="zh">五条命令，不需要装游戏</span></li>
+  </ul>
+  <figure class="wide hero">
+    <div class="fig-scroll">{{ fig.navmesh }}</div>
+    <div class="anim-bar">
+      <button type="button" class="anim-btn" data-search-play>▶ <span lang="en">Play the search</span><span lang="zh">播放搜索过程</span></button>
+      <span class="anim-count" aria-live="polite">
+        <span lang="en">grid A* expands <b data-count="grid">{{ nav.grid_pops }}</b> cells · triangle A* expands <b data-count="mesh">{{ nav.mesh_pops }}</b> triangles</span>
+        <span lang="zh">网格 A* 展开 <b data-count="grid">{{ nav.grid_pops }}</b> 个格子 · 三角形 A* 展开 <b data-count="mesh">{{ nav.mesh_pops }}</b> 个三角形</span>
+      </span>
+    </div>
+    <figcaption>
+      <span lang="en">Drawn while this page was built, by the project's own <a href="{{ blob }}/sc2_pathing/sim/navmesh.py"><code>sim/navmesh.py</code></a> on a small synthetic map. Left, the trip as 8-connected grid A* over {{ nav.cells }} walkable cells. Right, the same trip as the game plans it: A* over {{ nav.triangles }} triangles returns a corridor (shaded), and a funnel shrunk by the unit radius turns it into straight segments. The animation replays both searches at the same rate, one node per step, in the order each A* takes them from its queue.</span>
+      <span lang="zh">本页构建时由项目自己的 <a href="{{ blob }}/sc2_pathing/sim/navmesh.py"><code>sim/navmesh.py</code></a> 在一张小的合成地图上画出。左：8 连通网格上的 A*，{{ nav.cells }} 个可走格子。右：游戏的做法——在 {{ nav.triangles }} 个三角形上跑 A*，得到一条三角形走廊（阴影），再用按单位半径收缩的漏斗拉成直线段。动画以相同的速度、每步一个节点，按各自 A* 从队列里取出的顺序重放两次搜索。</span>
+    </figcaption>
+  </figure>
+</section>
+
+{# ================================================================== summary #}
+<section class="chapter" id="summary">
+  <h2><span lang="en">In short</span><span lang="zh">概要</span></h2>
+  <p lang="en">When many agents search at the same time, where does the time go, and does parallelism help? We asked this twice: first in LaCAM with local guidance, a multi-agent pathfinding (MAPF) solver that runs a small A* for every agent at every step; then in StarCraft&nbsp;II, a real game whose source is closed. In class we learned A* for a single agent, so the first guess was that <em>the searches are the cost</em>. It held in the solver and only partly in the game.</p>
+  <p lang="zh">很多智能体同时搜索时，时间花在哪里？并行有没有用？这个问题我们问了两次：先在带局部引导的 LaCAM 里——一个每一步都给每个智能体跑一次小 A* 的多智能体寻路（MAPF）求解器；再在《星际争霸 II》里——一个闭源的真实游戏。课上学的是单个智能体的 A*，所以最初的猜测是<em>时间都花在搜索上</em>。这个猜测在求解器里成立，在游戏里只对了一部分。</p>
+  <div class="row wide">
+    <table class="answers">
+      <thead><tr>
+        <th></th>
+        <th><span lang="en">Part 1 · LaCAM + LG<br><small>coupled MAPF solver</small></span><span lang="zh">第一部分 · LaCAM + LG<br><small>联合规划的 MAPF 求解器</small></span></th>
+        <th><span lang="en">Part 2 · StarCraft II and our simulator<br><small>each unit plans alone</small></span><span lang="zh">第二部分 · 星际争霸 II 与复现模拟器<br><small>每个单位各自规划</small></span></th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row"><span lang="en">Where does the time go?</span><span lang="zh">时间花在哪里？</span></th>
+          <td><span lang="en"><b>Search.</b> Every agent re-plans at every step: guidance construction is 92.5–99.1% of the solve time, almost all of it A*.</span><span lang="zh"><b>搜索。</b>每个智能体每一步都重新规划：引导构造占求解时间的 92.5–99.1%，几乎全是 A*。</span></td>
+          <td><span lang="en"><b>Collision</b>, because search is reused: unit collision and pushing out of walls take 60–68% of each loop on real maps. Search comes back when units are dense, and in the loop after an order (136&nbsp;ms for 3,200 units).</span><span lang="zh"><b>碰撞</b>，因为搜索被复用了：真实地图上单位碰撞和推离墙壁占每个 loop 的 60–68%。单位很密时、以及下指令后的那个 loop（3,200 个单位 136&nbsp;ms），搜索又回来了。</span></td>
+        </tr>
+        <tr>
+          <th scope="row"><span lang="en">Does it scale with threads?</span><span lang="zh">线程多了能快多少？</span></th>
+          <td><span lang="en">Independent searches in a batch do: 2.00–5.63× on 8 threads. The map matters most.</span><span lang="zh">批内彼此独立的搜索可以：8 线程 2.00–5.63×。地图结构影响最大。</span></td>
+          <td><span lang="en">Independent searches scale best: 5.2–6.8× on 16 threads, against a machine limit of 6.06×. Shared collision work needed a new order first, then gave 3.98–4.72× at 51,200 units.</span><span lang="zh">彼此独立的搜索扩展最好：16 线程 5.2–6.8×，本机上限 6.06×。共享的碰撞工作要先换一种处理顺序，之后 51,200 个单位 3.98–4.72×。</span></td>
+        </tr>
+        <tr>
+          <th scope="row"><span lang="en">What does it cost?</span><span lang="zh">代价是什么？</span></th>
+          <td><span lang="en">Batching changes the solution: sum of costs at most +8.0% at batch size 64, up to +29.0% at 256. Results do not depend on the thread count.</span><span lang="zh">分批改变了解：批大小 64 时总代价最多 +8.0%，256 时最多 +29.0%。结果与线程数无关。</span></td>
+          <td><span lang="en">The new collision order changes the trajectories; over 11-run ensembles, no scenario category became worse. Results do not depend on the thread count.</span><span lang="zh">新的碰撞顺序改变了轨迹；11 次运行的集合比较里，没有哪一类场景变差。结果与线程数无关。</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ================================================================== part 1 #}
+<section class="chapter" id="part1">
+  <p class="kicker"><span lang="en">Part 1 · the planned study · early October</span><span lang="zh">第一部分 · 计划内的研究 · 10 月上旬</span></p>
+  <h2><span class="secno">1</span><span lang="en">Parallel local guidance in LaCAM</span><span lang="zh">LaCAM 里的并行局部引导</span></h2>
+  <p lang="en">LaCAM searches over configurations of all agents and uses PIBT to generate the next one. Local guidance (LG) adds a step before each successor: every agent, in priority order, runs a windowed space–time A* (window 20) against a collision table that holds the other agents' guide paths, and PIBT follows its first step. That is a loop of many small A* searches, once per LaCAM iteration. We started from the public <a href="https://github.com/allegorywrite/lg_lacam">LG code</a> at commit <code>ca70a63</code>, added timers that leave the algorithm unchanged, and measured where the time goes with 1,000 agents.</p>
+  <p lang="zh">LaCAM 在所有智能体的联合状态上搜索，用 PIBT 生成下一个状态。局部引导（LG）在生成之前多加一步：每个智能体按优先级顺序，对着记录了其他智能体引导路径的碰撞表，跑一次窗口为 20 的时空 A*，PIBT 再照着它的第一步走。这是一个由许多小 A* 组成的循环，LaCAM 每迭代一次就跑一遍。我们从公开的 <a href="https://github.com/allegorywrite/lg_lacam">LG 代码</a>（提交 <code>ca70a63</code>）出发，先加了不改变算法的计时，在 1,000 个智能体下看时间花在哪里。</p>
+  <div class="row">
+    <table class="data">
+      <caption><span lang="en">Original solver, 1,000 agents, window 20. Median over 5 scenarios, one run each.</span><span lang="zh">原版求解器，1,000 个智能体，窗口 20。5 个场景的中位数，每个跑一次。</span></caption>
+      <thead><tr>
+        <th><span lang="en">map</span><span lang="zh">地图</span></th>
+        <th class="n"><span lang="en">total</span><span lang="zh">总时间</span></th>
+        <th class="n"><span lang="en">guidance<br><small>% of total</small></span><span lang="zh">引导构造<br><small>占总时间</small></span></th>
+        <th class="n"><span lang="en">A*<br><small>% of guidance</small></span><span lang="zh">A*<br><small>占引导</small></span></th>
+        <th class="n"><span lang="en">table updates<br><small>% of guidance</small></span><span lang="zh">碰撞表更新<br><small>占引导</small></span></th>
+        <th class="n"><span lang="en">PIBT<br><small>% of total</small></span><span lang="zh">PIBT<br><small>占总时间</small></span></th>
+      </tr></thead>
+      <tbody>
+      {% for m in ["maze", "room", "random"] %}
+        <tr><td>{{ m }}</td><td class="n">{{ "%.2f"|format(p1[m].total_s) }} s</td><td class="n hi">{{ "%.1f"|format(p1[m].guide_pct) }}</td><td class="n">{{ "%.1f"|format(p1[m].astar_pct) }}</td><td class="n">{{ "%.1f"|format(p1[m].table_pct) }}</td><td class="n">{{ "%.1f"|format(p1[m].pibt_pct) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <aside class="note">
+      <p lang="en">Maps from the Moving AI benchmarks: maze-128-128-10, room-64-64-8, random-64-64-10. Benchmark machine: an Apple-silicon Mac, AppleClang 17, <code>-O3</code>. On a 2-core Linux cloud host, where we profiled first, guidance was 78.6–98.1% of the time.</p>
+      <p lang="zh">地图来自 Moving AI 基准：maze-128-128-10、room-64-64-8、random-64-64-10。基准机器：Apple 芯片的 Mac，AppleClang 17，<code>-O3</code>。最早剖析用的 2 核 Linux 云主机上，引导构造占 78.6–98.1%。</p>
+    </aside>
+  </div>
+  <p lang="en">The first guess was right here: the searches are the cost. So we parallelized them.</p>
+  <p lang="zh">这里最初的猜测是对的：时间就花在搜索上。于是下一步是把搜索并行化。</p>
+
+  <h3><span lang="en">The loop looked independent. It was not.</span><span lang="zh">循环看起来互不相干，其实不是</span></h3>
+  <p lang="en">The paper describes guidance as one search per agent, which suggests a plain parallel loop. The code had coupling that the description does not show: each search shuffled the map's shared neighbor lists in place with one random generator, the search buffers were shared, and the collision table was written between searches. A plain parallel loop would have given different solutions from run to run.</p>
+  <p lang="zh">论文把引导描述成每个智能体各做一次搜索，看上去直接并行就行。代码里却有描述中看不出的耦合：每次搜索都用同一个随机数发生器原地打乱地图上共享的邻接表，搜索用的临时内存是共享的，两次搜索之间还会写碰撞表。直接并行的话，每次运行的解都会不一样。</p>
+  <p lang="en">The agents that need a search are therefore cut, in their original order, into batches of <var>B</var>. Inside a batch every search reads the same snapshot of the collision table; after the batch, the main thread swaps the new paths in, in order. A resident pool of threads takes agents from an atomic counter.</p>
+  <p lang="zh">所以把需要搜索的智能体按原顺序每 <var>B</var> 个切成一批。批内所有搜索读同一份碰撞表快照；整批算完后，主线程按顺序换上新路径。常驻线程池用原子计数器逐个领取智能体。</p>
+  <div class="row">
+    {{ code.batch }}
+    <aside class="note">
+      <p lang="en">This changes the update from Gauss–Seidel (each agent sees the paths written just before it) to Jacobi inside a batch (everyone sees the previous round). With <var>B</var>&nbsp;=&nbsp;1 it is the original loop.</p>
+      <p lang="zh">更新方式因此从 Gauss–Seidel（每个智能体看到前面刚写入的路径）变成批内的 Jacobi（大家看到的都是上一轮的路径）。<var>B</var>&nbsp;=&nbsp;1 时就是原来的循环。</p>
+    </aside>
+  </div>
+  <p lang="en">Each search also shuffles a private copy of the neighbor list, with random numbers derived from the seed, the call count, the refinement round and the agent index. The solution then depends on <var>B</var>, but not on the number of threads or on scheduling.</p>
+  <p lang="zh">每次搜索也改成打乱一份私有的邻接表副本，随机数由种子、调用次数、细化轮次和智能体编号决定。这样解只取决于 <var>B</var>，与线程数和调度都无关。</p>
+  <div class="row">
+    {{ code.shuffle }}
+    <aside class="note">
+      <p lang="en">Checks: with default options the full solutions of 6 instances equal the original ones; for a fixed <var>B</var>, 1, 2 and 4 threads give identical solutions; ThreadSanitizer finds no race in 6 configurations; across all {{ p1.runs }} benchmark runs, cost and makespan never change with the thread count.</p>
+      <p lang="zh">验证：默认参数下 6 个算例的完整解与原版相同；固定 <var>B</var> 时 1、2、4 线程的解完全相同；ThreadSanitizer 在 6 种配置下没有报告数据竞争；全部 {{ p1.runs }} 次基准运行里，总代价和完成时间都不随线程数变化。</p>
+    </aside>
+  </div>
+
+  <figure class="wide">
+    <div class="fig-scroll">{{ fig.part1 }}</div>
+    <figcaption>
+      <span lang="en"><b>Figure 1.</b> (a)–(c) Speedup of <var>T</var> threads over one thread at the same batch size; both runs do the same computation, so this isolates parallel execution. (d) Sum of costs relative to the original serial solver. 1,000 agents, window 20; points are medians over 5 scenarios, whiskers span min–max; one run per configuration. Drawn from <a href="{{ blob }}/lg_lacam_parallel/bench_lg_parallel.csv"><code>bench_lg_parallel.csv</code></a>.</span>
+      <span lang="zh"><b>图 1.</b> (a)–(c) 同一批大小下 <var>T</var> 线程相对 1 线程的加速比：两边做的是同一份计算，所以只反映并行本身。(d) 解的总代价相对原版串行求解器的变化。1,000 个智能体，窗口 20；点是 5 个场景的中位数，竖线是最小–最大；每个配置跑一次。数据来自 <a href="{{ blob }}/lg_lacam_parallel/bench_lg_parallel.csv"><code>bench_lg_parallel.csv</code></a>。</span>
+    </figcaption>
+  </figure>
+  <ul class="findings">
+    <li lang="en"><b>Room scales best</b> ({{ "%.2f"|format(p1.room.speedup8[64]) }}× on 8 threads at <var>B</var>&nbsp;=&nbsp;64): on the cloud host one search there took about 120&nbsp;µs, against 20&nbsp;µs on maze. On maze and random a batch of 16 gives each of 8 threads about two short searches, and the speedup stops at 2.0–2.2× — our explanation, not measured.</li>
+    <li lang="zh"><b>room 扩展最好</b>（<var>B</var>&nbsp;=&nbsp;64 时 8 线程 {{ "%.2f"|format(p1.room.speedup8[64]) }}×）：在云主机上，那里一次搜索约 120&nbsp;µs，maze 上约 20&nbsp;µs。maze 和 random 上，一批 16 个搜索分给 8 个线程，每个只有两个左右的短搜索，加速停在 2.0–2.2×——这是我们的解释，没有测量过。</li>
+    <li lang="en"><b>Bigger batches are faster but staler.</b> At <var>B</var>&nbsp;=&nbsp;256 the sum of costs on room rises by {{ "%.1f"|format(p1.room.cost[256]) }}%. <var>B</var>&nbsp;=&nbsp;64 was the best compromise: 2.89–5.57× on 8 threads for at most +{{ "%.1f"|format(p1.room.cost[64]) }}%.</li>
+    <li lang="zh"><b>批越大越快，但信息越旧。</b><var>B</var>&nbsp;=&nbsp;256 时 room 的总代价高出 {{ "%.1f"|format(p1.room.cost[256]) }}%。<var>B</var>&nbsp;=&nbsp;64 是最好的折中：8 线程 2.89–5.57×，代价最多 +{{ "%.1f"|format(p1.room.cost[64]) }}%。</li>
+    <li lang="en"><b>State the baseline.</b> Against the original solver, 8 threads look 2.35–8.25× faster, but batching on one thread was already 1.07–1.47× faster. Only the same-batch comparison isolates parallelism.</li>
+    <li lang="zh"><b>说清楚基线。</b>相对原版求解器，8 线程看起来快 2.35–8.25×，但单线程分批本身就已经快了 1.07–1.47×。只有同一批大小下的比较才只反映并行。</li>
+  </ul>
+</section>
+
+{# ================================================================== part 2 #}
+<section class="chapter" id="sc2">
+  <p class="kicker"><span lang="en">Part 2 · added after the plan · late November</span><span lang="zh">第二部分 · 计划之外 · 11 月下旬</span></p>
+  <h2><span class="secno">2</span><span lang="en">StarCraft&nbsp;II, measured as a black box</span><span lang="zh">把《星际争霸 II》当黑盒来测</span></h2>
+  <p lang="en">A benchmark solver re-plans every agent at every step. A real game need not, so the project moved on to StarCraft&nbsp;II, where large games visibly slow down. The game is closed source: we could only measure it through its API, rebuild what we measured as a deterministic simulator, and ask the same question of the simulator. The five steps below follow the order in which we actually explored it.</p>
+  <p lang="zh">基准求解器每一步都给每个智能体重新规划，真实游戏未必如此。所以项目转向了《星际争霸 II》——大规模对局会明显变卡。游戏是闭源的：只能通过它的 API 测量，把测到的规则复现成确定性模拟器，再对模拟器问同一个问题。下面五步按我们实际探索的顺序排列。</p>
+  <div class="row">
+    <p class="callout" lang="en">One distinction matters from here on. In AI, MAPF usually means <em>coupled</em> planning, as in LaCAM. The game plans <em>each unit alone</em> with A* and resolves conflicts while units move, by pushing. Part&nbsp;2 does not study joint planning.</p>
+    <p class="callout" lang="zh">从这里开始有一个区别很重要。AI 里的 MAPF 通常指<em>联合</em>规划，比如 LaCAM。游戏则是<em>每个单位各自</em>用 A* 规划，冲突在移动过程中靠推挤解决。第二部分不研究联合规划。</p>
+  </div>
+
+  <div class="step">
+    <h3 id="step1"><span class="stepno">Step 1</span><span lang="en">The game's cost is linear</span><span lang="zh">第 1 步　游戏的开销是线性的</span></h3>
+    <p lang="en">Time per game loop in the game itself grows linearly with the number of units: fighting armies of 200 to 2,082 units take 5.49 to 37.6–39.4&nbsp;ms per loop, close to the budget. No component grows superlinearly. The game slows down because <em>units × cost per unit</em> exceeds 44.6&nbsp;ms.</p>
+    <p lang="zh">游戏本身每个 loop 的耗时随单位数线性增长：200 到 2,082 个单位的混编大军交战时，每 loop 5.49 到 37.6–39.4&nbsp;ms，接近预算。没有哪一部分是超线性增长的。游戏变卡，是因为<em>单位数 × 每个单位的成本</em>超过了 44.6&nbsp;ms。</p>
+    <figure>
+      <div class="fig-scroll">{{ fig.sc2 }}</div>
+      <figcaption>
+        <span lang="en"><b>Figure 2.</b> Measured in StarCraft&nbsp;II (build Base98745), mixed armies on Flat128, one game per point. Points are medians over 8-loop requests, bars the interquartile range. Requests above 1,600 units were capped at 2,082 by debug spawning. Times include API overhead. From <a href="{{ tree }}/sc2_pathing/data_perf"><code>sc2_pathing/data_perf/</code></a>.</span>
+        <span lang="zh"><b>图 2.</b> 在《星际争霸 II》（版本 Base98745）里实测，Flat128 上的混编大军，每个点一局。点是每 8 个 loop 一次请求的中位数，竖线是四分位距。超过 1,600 个单位的请求被调试刷兵截断在 2,082 个。时间包含 API 开销。数据来自 <a href="{{ tree }}/sc2_pathing/data_perf"><code>sc2_pathing/data_perf/</code></a>。</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="step">
+    <h3 id="step2"><span class="stepno">Step 2</span><span lang="en">Measuring the rules</span><span lang="zh">第 2 步　测出规则</span></h3>
+    <p lang="en">With a fixed seed, two runs gave line-for-line identical trajectories; with different seeds they differed. That gave a <em>noise floor</em> for everything after it. About 410 controlled games, each a raw command equivalent to a box selection and a right click, then gave the rules we simulated:</p>
+    <p lang="zh">固定随机种子时，两次运行的轨迹逐行相同；换种子就不同。这给了后面所有比较一个<em>噪声底</em>。之后约 410 局受控实验（每局一条原始指令，相当于框选后右键）测出了模拟器用到的规则：</p>
+    <ul class="rules">
+      <li lang="en">Two moving units share an avoidance in proportion to their squared speeds (fitted exponent 2.27, 39 games), for allies and enemies alike.</li>
+      <li lang="zh">两个移动单位按速度平方的比例分担避让（拟合指数 2.27，39 局），友军和敌军相同。</li>
+      <li lang="en">A unit holding position can be pushed only by a unit with a strictly higher <code>AlliedPushPriority</code> (31 games, 21 unit types).</li>
+      <li lang="zh">坚守（Hold）的单位只能被 <code>AlliedPushPriority</code> 严格更高的单位推动（31 局，21 种单位）。</li>
+      <li lang="en">A group order keeps its formation if and only if the group's bounding box, radii included, is at most 6.0 cells (42 games).</li>
+      <li lang="zh">群体指令保持阵型，当且仅当整组的包围盒（含半径）不超过 6.0 格（42 局）。</li>
+      <li class="wrong" lang="en"><b>Wrong turn.</b> Idle enemies that block a path do not “walk away after a while”. A unit that has stood still for about 10 loops locks onto the nearest enemy within 6.0 cells, and a locked, unarmed, idle unit walks exactly 5.00 cells straight away from it (13 segments, all direction errors below 0.01°).</li>
+      <li class="wrong" lang="zh"><b>走错的一步。</b>挡路的闲置敌军并不是“挡久了自己走开”。站定约 10 个 loop 的单位会锁定 6.0 格内最近的敌军，被锁定的、没有武器的闲置单位从锁定者正背向走开正好 5.00 格（13 段，方向误差都小于 0.01°）。</li>
+    </ul>
+    <div class="row">
+      <p lang="en">We rebuilt the navigation mesh of 7 ladder maps — a conforming constrained Delaunay triangulation with exact integer predicates, triangle A*, and a funnel shrunk by the unit radius. Against 400 of the game's own path queries per map, the median path-length error is 0.13–0.27%, with 8.7–11.1× fewer triangles than walkable cells. The price is that <em>SC2's triangle A* does not always return the shortest path</em>: on World of Sleepers the game took a 118.95-cell route where a walkable 108.8-cell route exists, 9.3% longer.</p>
+      <p lang="zh">我们重建了 7 张天梯图的导航网格：用精确整数谓词做保形约束 Delaunay 三角剖分，三角形 A*，再加按单位半径收缩的漏斗。和游戏自己的寻路查询比（每张图 400 对点），路径长度的中位误差是 0.13–0.27%，三角形数比可走格子少 8.7–11.1 倍。代价是<em>游戏的三角形 A* 不一定给出最短路</em>：在 World of Sleepers 上，游戏走了一条 118.95 格的路线，而一条 108.8 格的路线是可走的，长了 9.3%。</p>
+      <aside class="note">
+        <p lang="en">A* is optimal on the graph it is given. Here the graph is made of triangles whose edge costs only estimate distances on the map — choosing the graph is part of the design.</p>
+        <p lang="zh">A* 只在给它的那张图上最优。这里的图由三角形组成，边的代价只是地图上距离的估计——选什么图，本身就是设计的一部分。</p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3 id="step3"><span class="stepno">Step 3</span><span lang="en">A simulator, and a bottleneck that moved twice</span><span lang="zh">第 3 步　模拟器，以及移动了两次的瓶颈</span></h3>
+    <p lang="en">Each rule went into a Python simulator, compared with the game loop by loop on {{ stats.scenarios }} reference scenarios in 39 categories. Head-on pairs agree within 0.01 cells, formation moves within 0.20, and crowds of 4–48 zerglings within 1.7–2.4× the game's own seed-to-seed noise.</p>
+    <p lang="zh">每条规则都写进了一个 Python 模拟器，在 39 类、{{ stats.scenarios }} 个对照场景上和游戏逐 loop 比较。迎面的一对单位误差在 0.01 格以内，阵型移动在 0.20 格以内，4–48 只小狗的群体是游戏自身换种子噪声的 1.7–2.4 倍。</p>
+    <figure class="replay" id="replay" data-src="assets/replays.json?v={{ asset_v }}">
+      <div class="replay-tabs" role="tablist">
+        {% for r in replays %}<button type="button" role="tab" data-scene="{{ r.key }}" aria-selected="{{ 'true' if loop.first else 'false' }}"><span lang="en">{{ r.label[0] }}</span><span lang="zh">{{ r.label[1] }}</span></button>{% endfor %}
+      </div>
+      <div class="replay-stage"><canvas aria-label="Simulator replay / 模拟器回放"></canvas></div>
+      <div class="replay-bar">
+        <button type="button" class="rp-play" aria-label="play">▶</button>
+        <input type="range" class="rp-seek" min="0" max="0" value="0" step="1" aria-label="loop">
+        <span class="rp-loop">loop 0</span>
+        <button type="button" class="rp-speed" title="1× = Faster, 22.4 loops/s">2×</button>
+      </div>
+      {% for r in replays %}<p class="replay-rule" data-scene="{{ r.key }}"{% if not loop.first %} hidden{% endif %}><span lang="en">{{ r.rule[0] }}</span><span lang="zh">{{ r.rule[1] }}</span></p>
+      {% endfor %}
+      {% set refs = replays | rejectattr("verified", "none") | list %}
+      {% set refs_ok = (refs | selectattr("verified") | list | length) == (refs | length) %}
+      <figcaption>
+        <span lang="en"><b>Simulator replay.</b> Run by the Python reference simulator while this page was built. The {{ refs | length }} game scenarios come straight from the scenario JSON in <a href="{{ tree }}/sc2_pathing/port_data/scenarios"><code>port_data/</code></a>{% if refs_ok %}, and their output is byte-identical (SHA-256) to the reference in <a href="{{ blob }}/sim_cpp/portable/reference/scenarios_float.sha256"><code>scenarios_float.sha256</code></a>{% endif %}; the crowd is the <code>flat_cross</code> scene of <a href="{{ blob }}/sc2_pathing/bench.py"><code>bench.py</code></a>. Loops after everything has stopped are cut. Units are drawn at their measured radius; open circles hold position, crosses mark the order targets, grey squares are pylons. 1× is the game's “Faster” speed, 22.4 loops per second.</span>
+        <span lang="zh"><b>模拟器回放。</b>本页构建时由 Python 参照模拟器跑出来。{{ refs | length }} 个游戏场景直接取自 <a href="{{ tree }}/sc2_pathing/port_data/scenarios"><code>port_data/</code></a> 里的场景 JSON{% if refs_ok %}，输出和 <a href="{{ blob }}/sim_cpp/portable/reference/scenarios_float.sha256"><code>scenarios_float.sha256</code></a> 里的参考结果逐字节相同（SHA-256）{% endif %}；大群场景是 <a href="{{ blob }}/sc2_pathing/bench.py"><code>bench.py</code></a> 里的 <code>flat_cross</code>。所有单位都停下之后的 loop 已经剪掉。单位按实测半径画出；空心圆是坚守的单位，十字是指令目标点，灰色方块是水晶塔。1× 是游戏的“Faster”速度，每秒 22.4 个 loop。</span>
+      </figcaption>
+    </figure>
+    <p lang="en">Then the time. All-pairs collision checks took 111.5&nbsp;ms per loop at 400 units, although only 0.3% of the pairs touched; a spatial grid that keeps the pair order cut this to 22.4&nbsp;ms with byte-identical output. Pathfinding then led, because every unit re-ran a full triangle A* every 8 loops. Changing that would change behavior, so we went back to the game: blocking a gap re-routed every unit within 1–4 loops, and dropping periodic re-planning roughly tripled the simulator's error. We kept re-planning but <em>reused the search</em>: if a unit is still inside the triangle corridor of its last A*, only the funnel is re-run. Full A* nearly vanished from the profile, and collision led again. In the same step, all 13,920 raw coordinates we sampled lay on a 1/4096-cell grid: the game uses <em>fixed-point</em> positions.</p>
+    <p lang="zh">然后看时间。400 个单位时逐对检查碰撞每 loop 要 111.5&nbsp;ms，而真正接触的对只有 0.3%；换成保持原有配对顺序的空间网格后降到 22.4&nbsp;ms，输出逐字节不变。接着领先的是寻路：每个单位每 8 个 loop 重跑一次完整的三角形 A*。改它会改变行为，所以又回到游戏里测：堵住一个缺口，所有单位在 1–4 个 loop 内改道；而模拟器去掉定期重算后误差大约翻了三倍。于是保留重算，但<em>复用搜索</em>：单位还在上次 A* 的三角形走廊里时，只重跑漏斗。完整 A* 几乎从剖析结果里消失，碰撞又成了第一。同一步里还发现，采到的 13,920 个原始坐标全部落在 1/4096 格的格点上：游戏用的是<em>定点数</em>坐标。</p>
+    <figure class="wide">
+      <div class="fig-scroll">{{ fig.shares }}</div>
+      <figcaption>
+        <span lang="en"><b>Figure 3.</b> Where a loop's time goes. (a) Python simulator on Thunderbird before and after corridor reuse; single profiling runs from the project notes, shares approximate. (b) C++ simulator, steady marching on one thread, median of 3 runs over 32 loops; on the right, the share of re-plans served by corridor reuse instead of a full A*. From <a href="{{ blob }}/sim_cpp/bench_results/realmap_final/realmap.json"><code>realmap.json</code></a>.</span>
+        <span lang="zh"><b>图 3.</b> 一个 loop 的时间花在哪里。(a) Thunderbird 上的 Python 模拟器，走廊式重算前后；来自项目笔记里的单次剖析，比例是近似值。(b) C++ 模拟器，单线程稳定行进，32 个 loop、3 次中位数；右侧是由走廊重算代替完整 A* 的比例。数据来自 <a href="{{ blob }}/sim_cpp/bench_results/realmap_final/realmap.json"><code>realmap.json</code></a>。</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="step">
+    <h3 id="step4"><span class="stepno">Step 4</span><span lang="en">C++, fixed point, and a collision order that can run in parallel</span><span lang="zh">第 4 步　C++、定点数，以及能并行的碰撞顺序</span></h3>
+    <p lang="en">The C++ port had to be bit-identical to Python before it could be trusted, and that exposed how fragile floating point is. Python's <code>x**2</code> calls the C library's <code>pow</code>, which on Windows is not always equal to <code>x*x</code> (1,028 of 2 million random inputs). The reference simulator now uses only +, −, ×, ÷ and √:</p>
+    <p lang="zh">C++ 移植版先要和 Python 逐位一致才可信，这一步暴露了浮点数有多脆弱。Python 的 <code>x**2</code> 调用 C 库的 <code>pow</code>，而 Windows 上它不总等于 <code>x*x</code>（200 万个随机输入里有 1,028 个不同）。所以参照模拟器现在只用 +、−、×、÷ 和开方：</p>
+    {{ code.dist }}
+    <p lang="en">That made the floating-point port bit-identical on all {{ stats.scenarios }} scenarios — under one compiler and one set of flags. With aggressive flags it changed; a fixed-point version did not:</p>
+    <p lang="zh">这样浮点移植版在全部 {{ stats.scenarios }} 个场景上逐位一致了——但只在同一个编译器、同一组编译选项下。换成激进的优化选项它就变了；定点版没有变：</p>
+    <div class="row">
+      <table class="data">
+        <caption><span lang="en">Scenarios (of {{ stats.scenarios }}) whose output changed, relative to the strict build of the same version.</span><span lang="zh">输出发生变化的场景数（共 {{ stats.scenarios }} 个），和同一版本的严格编译比较。</span></caption>
+        <thead><tr><th><span lang="en">build (compared with)</span><span lang="zh">编译（对照）</span></th><th class="n"><span lang="en">float</span><span lang="zh">浮点</span></th><th class="n"><span lang="en">fixed</span><span lang="zh">定点</span></th></tr></thead>
+        <tbody>
+          <tr><td>MSVC <code>/fp:fast /arch:AVX2</code> <span class="dim">(MSVC <code>/fp:precise</code>)</span></td><td class="n bad">159</td><td class="n good">0</td></tr>
+          <tr><td>GCC 15 <code>-O3 -ffast-math -march=native</code> <span class="dim">(MSVC)</span></td><td class="n bad">148</td><td class="n good">0</td></tr>
+        </tbody>
+      </table>
+      <aside class="note">
+        <p lang="en">Lockstep multiplayer needs every machine to compute bit-identical results from the same commands. That the game uses 1/4096-cell positions <em>for</em> this reason is our inference.</p>
+        <p lang="zh">锁步联机要求每台机器从同样的指令算出逐位相同的结果。游戏用 1/4096 格的坐标是<em>为了</em>这一点——这是我们的推断。</p>
+      </aside>
+    </div>
+    <p lang="en">The fixed-point version keeps positions as 64-bit integers in units of 1/4096 cell, the game's own resolution, and rounds every product and quotient half away from zero, so there is no systematic drift. Its accuracy against the game moved by 0.02 cells or less in every category, and it runs at 0.93–1.10× the time of the floating-point version.</p>
+    <p lang="zh">定点版把坐标存成以 1/4096 格为单位的 64 位整数——正是游戏自己的精度——每次乘除都四舍五入、0.5 远离 0，避免系统性偏差。它和游戏实测的误差在每一类里变化都不超过 0.02 格，耗时是浮点版的 0.93–1.10 倍。</p>
+    {{ code.fx }}
+    <p lang="en">Parallelism was the last problem. Every phase except collision resolution runs in parallel with results bit-identical to serial execution. Collision resolution processes candidate pairs in one global order, and each push immediately affects later pairs; chains such as (<var>i</var>, <var>i</var>+1), (<var>i</var>+1, <var>i</var>+2), … leave no parallelism to extract, and parallelizing only the other phases gave at most 1.4–1.8×. So we changed the order: in every round, units are binned by their current position into square blocks (about 7.5 cells for zerglings, more than twice the largest interaction distance), blocks are colored by the parity of their coordinates, and same-color blocks are processed in parallel.</p>
+    <p lang="zh">最后是并行。除了碰撞解析，其余阶段并行后都和串行逐位相同。碰撞解析按一个全局顺序处理候选碰撞对，每一次推挤都会立刻影响后面的对；(<var>i</var>, <var>i</var>+1)、(<var>i</var>+1, <var>i</var>+2)……这样的链没有可挖的并行度，只并行其余阶段最多 1.4–1.8×。于是换了顺序：每一轮按单位当前位置把世界切成方块（小狗约 7.5 格，大于最大作用距离的两倍），按方块坐标的奇偶分成四色，同色方块并行处理。</p>
+    <div class="row">
+      {{ code.colored }}
+      <aside class="note">
+        <p lang="en">Same-color blocks share no unit, so there is no data race and the result does not depend on the thread count. It does differ from the global order (88 of {{ stats.scenarios }} scenarios), so it is a model change. Over 11 runs per order — the original start plus 10 one-step perturbations — the mean error is 0.501&nbsp;±&nbsp;0.005 vs. 0.501&nbsp;±&nbsp;0.006 cells, and no category became significantly worse.</p>
+        <p lang="zh">同色方块之间没有共同的单位，所以没有数据竞争，结果也与线程数无关。但它和全局顺序不同（{{ stats.scenarios }} 个场景里 88 个变了），是一次模型变化。两种顺序各跑 11 次（原样加 10 次挪动一个格点的扰动），平均误差 0.501&nbsp;±&nbsp;0.005 对 0.501&nbsp;±&nbsp;0.006 格，没有哪一类显著变差。</p>
+      </aside>
+    </div>
+    <figure>
+      <div class="fig-scroll">{{ fig.ladder }}</div>
+      <figcaption>
+        <span lang="en"><b>Figure 4.</b> One workload through the versions: 3,200 units crossing on a flat map; same time window, two interleaved rounds, each the median of 3 runs. 232.2 → 1.04&nbsp;ms is 223× overall, but the factor mixes algorithmic changes, the change of language and parallelism — and parallelism is the smallest share at this size. From <a href="{{ blob }}/sim_cpp/bench_results/perf_page_20261125/ladder.json"><code>ladder.json</code></a>.</span>
+        <span lang="zh"><b>图 4.</b> 同一个负载走过各个版本：平地上 3,200 个单位对穿；同一时间段交替测两轮，每轮 3 次中位数。232.2 → 1.04&nbsp;ms 总共是 223 倍，但这个数混合了算法改动、换语言和并行三件事——在这个规模上并行的贡献最小。数据来自 <a href="{{ blob }}/sim_cpp/bench_results/perf_page_20261125/ladder.json"><code>ladder.json</code></a>。</span>
+      </figcaption>
+    </figure>
+    <figure>
+      <div class="fig-scroll">{{ fig.scaling }}</div>
+      <figcaption>
+        <span lang="en"><b>Figure 5.</b> Strong scaling at 51,200 units, four-color order, against the same order on one thread. The grey line is the laptop's own limit: a pure integer compute loop is only 6.06× faster on 16 threads (Ryzen&nbsp;9 8945H, 8 cores / 16 threads, “Silent” power plan). Against the best sequential version — global order, one thread — 16 threads are 3.02–3.32× faster. From <a href="{{ tree }}/sim_cpp/bench_results/perf_page_20261125"><code>scaling.json</code>, <code>ceiling.json</code></a>.</span>
+        <span lang="zh"><b>图 5.</b> 51,200 个单位的强扩展，四色顺序，相对同一顺序的 1 线程。灰线是这台笔记本自己的上限：纯整数计算循环 16 线程也只快 6.06 倍（Ryzen&nbsp;9 8945H，8 核 16 线程，“Silent”电源模式）。相对最好的串行版（全局顺序、1 线程），16 线程快 3.02–3.32 倍。数据来自 <a href="{{ tree }}/sim_cpp/bench_results/perf_page_20261125"><code>scaling.json</code>、<code>ceiling.json</code></a>。</span>
+      </figcaption>
+    </figure>
+    <p class="wrong-p" lang="en"><b>Second wrong turn.</b> Weak scaling was poor, and we guessed that rebuilding the whole candidate-pair table was the cause. Local updates made most moving scenarios up to 1.4× faster but left the 16-thread weak-scaling efficiency almost unchanged (16% vs. 15%). Splitting the efficiency into two factors showed why: at 8 threads and 25,600 units, 29% = 0.60 (per-unit serial cost growth) × 0.49 (parallel efficiency). We attribute the growth to unit data spilling out of L2 — a hypothesis not checked with hardware counters.</p>
+    <p class="wrong-p" lang="zh"><b>第二次走错。</b>弱扩展很差，我们猜原因是每次都整张重建候选碰撞对表。改成局部更新后，大多数移动场景快了最多 1.4 倍，但 16 线程的弱扩展效率几乎没变（16% 对 15%）。把效率拆成两个因子才看清：8 线程、25,600 个单位时，29% = 0.60（每单位串行成本的增长）× 0.49（并行效率）。我们把成本增长归因于单位数据从 L2 溢出——这是假设，没有用硬件计数器验证。</p>
+  </div>
+
+  <div class="step">
+    <h3 id="step5"><span class="stepno">Step 5</span><span lang="en">Back to the question, on real maps at scale</span><span lang="zh">第 5 步　回到问题：真实地图上的大规模测量</span></h3>
+    <p lang="en">The large tests so far ran on flat maps, where paths are almost straight. With 16 armies crossing whole ladder maps (800–12,800 units on Thunderbird, 3,200 on six others), collision work still dominates — 60–68% of a loop, Figure&nbsp;3(b) — but pathfinding is no longer negligible. As units get denser, more are pushed out of their corridors: on Thunderbird the share of re-plans served by reuse falls from 99.6% to 85.9%, and route planning grows from 18% to 32% of the loop.</p>
+    <p lang="zh">之前的大规模测试都在平地上，路径几乎是直线。让 16 支部队穿过整张天梯图（Thunderbird 上 800–12,800 个单位，另外 6 张图各 3,200 个），碰撞类工作仍然最大——占每 loop 的 60–68%，见图 3(b)——但寻路不再可以忽略。单位越密，越多单位被挤出自己的走廊：Thunderbird 上由走廊重算解决的比例从 99.6% 降到 85.9%，规划路线占每 loop 的比例从 18% 升到 32%。</p>
+    <p lang="en">In the loop after an order, every unit runs a full A*: 37&nbsp;ms for 800 units, 136&nbsp;ms for 3,200 — three times the budget — and 565&nbsp;ms for 12,800 on one thread. It is also the most parallel phase: 16 threads make it 5.2–6.8× faster, close to the machine's 6.06× limit, because the searches are independent. The first guess comes back here, at the moment of the order.</p>
+    <p lang="zh">下指令之后的那个 loop 里，每个单位都要做一次完整 A*：单线程 800 个单位 37&nbsp;ms，3,200 个 136&nbsp;ms——预算的三倍——12,800 个 565&nbsp;ms。它也是并行最好的阶段：16 线程快 5.2–6.8 倍，接近本机 6.06 倍的上限，因为这些搜索互不相干。最初的猜测在下指令的那一刻又回来了。</p>
+  </div>
+</section>
+
+{# ================================================================== timeline #}
+<section class="chapter" id="path">
+  <h2><span class="secno">3</span><span lang="en">How it actually went</span><span lang="zh">实际的探索过程</span></h2>
+  <p lang="en">Each row is a guess, what the experiment showed, and what changed next. The wrong guesses stay in, because each was corrected only by an experiment.</p>
+  <p lang="zh">每一行是一次猜测、实验的结果，以及接下来改了什么。猜错的也留着，因为每一次都是靠实验才纠正过来的。</p>
+  <div class="row wide">
+    <table class="timeline">
+      <thead><tr>
+        <th><span lang="en">when</span><span lang="zh">时间</span></th>
+        <th><span lang="en">what we believed</span><span lang="zh">当时的想法</span></th>
+        <th><span lang="en">what the experiment showed</span><span lang="zh">实验的结果</span></th>
+        <th><span lang="en">what changed next</span><span lang="zh">接下来改了什么</span></th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="when"><span lang="en">Sep.</span><span lang="zh">9 月</span></td>
+          <td><span lang="en">Many agents on a grid are a search problem.</span><span lang="zh">网格上的很多智能体是一个搜索问题。</span></td>
+          <td><span lang="en">A Python grid sandbox built from two SC2 maps (30 vs. 30 units) raised the question of how search scales to many units.</span><span lang="zh">用两张星际地图做的 Python 网格沙盒（30 对 30 个单位）引出了问题：搜索怎么扩展到很多单位？</span></td>
+          <td><span lang="en">Proposal: two questions, on scaling MAPF and on parallelism.</span><span lang="zh">开题：两个问题，MAPF 的可扩展性和并行。</span></td></tr>
+        <tr><td class="when"><span lang="en">early Oct.</span><span lang="zh">10 月上旬</span></td>
+          <td><span lang="en">The searches are the cost.</span><span lang="zh">时间花在搜索上。</span></td>
+          <td><span lang="en">Confirmed: guidance construction is 78.6–99.1% of the solve time, almost all A*.</span><span lang="zh">成立：引导构造占求解时间的 78.6–99.1%，几乎全是 A*。</span></td>
+          <td><span lang="en">Parallelize the searches in batches.</span><span lang="zh">把搜索分批并行。</span></td></tr>
+        <tr class="is-wrong"><td class="when"><span lang="en">early Oct.</span><span lang="zh">10 月上旬</span></td>
+          <td><span lang="en">The searches in one call are independent, so a parallel loop is enough.</span><span lang="zh">同一次调用里的搜索互不相干，直接并行循环就行。</span></td>
+          <td><span class="tag" lang="en">wrong</span><span class="tag" lang="zh">错</span> <span lang="en">Results changed with the thread count: one shared generator shuffles shared neighbor lists.</span><span lang="zh">结果随线程数变化：一个共享的随机数发生器在打乱共享的邻接表。</span></td>
+          <td><span lang="en">Private shuffles with per-search random numbers.</span><span lang="zh">每次搜索用自己的随机数打乱私有副本。</span></td></tr>
+        <tr><td class="when"><span lang="en">early Oct.</span><span lang="zh">10 月上旬</span></td>
+          <td><span lang="en">Larger batches are simply faster.</span><span lang="zh">批越大就越快。</span></td>
+          <td><span lang="en">Small batches stop at 2.0–2.2× on maze and random; large batches cost up to +29.0%.</span><span lang="zh">小批在 maze 和 random 上停在 2.0–2.2×；大批的代价最多 +29.0%。</span></td>
+          <td><span lang="en">Batch size 64 as the compromise. Plan submitted Oct.&nbsp;14.</span><span lang="zh">取批大小 64 作折中。10 月 14 日提交计划。</span></td></tr>
+        <tr><td class="when"><span lang="en">late Nov., step 1</span><span lang="zh">11 月下旬，第 1 步</span></td>
+          <td><span lang="en">SC2 slows down because pathfinding grows superlinearly.</span><span lang="zh">星际变卡是因为寻路超线性增长。</span></td>
+          <td><span lang="en">Its cost is linear; units × cost per unit exceeds the 44.6&nbsp;ms budget.</span><span lang="zh">开销是线性的；单位数 × 每单位成本超过了 44.6&nbsp;ms 预算。</span></td>
+          <td><span lang="en">Find out what the game actually does.</span><span lang="zh">去弄清游戏到底做了什么。</span></td></tr>
+        <tr class="is-wrong"><td class="when"><span lang="en">late Nov., step 2</span><span lang="zh">11 月下旬，第 2 步</span></td>
+          <td><span lang="en">Idle enemies that block a path walk away; the video summary is right.</span><span lang="zh">挡路的闲置敌军会自己走开；视频总结是对的。</span></td>
+          <td><span class="tag" lang="en">wrong</span><span class="tag" lang="zh">错</span> <span lang="en">A lock-on rule; several claims of the video are wrong; triangle A* is not always shortest.</span><span lang="zh">是锁定规则；视频里好几条说法不对；三角形 A* 不一定最短。</span></td>
+          <td><span lang="en">Measure the noise floor; rebuild the rules as a simulator.</span><span lang="zh">测噪声底；把规则复现成模拟器。</span></td></tr>
+        <tr><td class="when"><span lang="en">late Nov., step 3</span><span lang="zh">11 月下旬，第 3 步</span></td>
+          <td><span lang="en">The simulator's time goes to pathfinding.</span><span lang="zh">模拟器的时间花在寻路上。</span></td>
+          <td><span lang="en">First all-pairs collision, then pathfinding, then collision again after corridor reuse.</span><span lang="zh">先是逐对碰撞，然后是寻路，走廊式重算之后又回到碰撞。</span></td>
+          <td><span lang="en">Port to C++.</span><span lang="zh">移植到 C++。</span></td></tr>
+        <tr class="is-wrong"><td class="when"><span lang="en">late Nov., step 4</span><span lang="zh">11 月下旬，第 4 步</span></td>
+          <td><span lang="en">A floating-point port is reproducible; rebuilding the pair table limits weak scaling.</span><span lang="zh">浮点移植可以复现；整张重建碰撞对表限制了弱扩展。</span></td>
+          <td><span class="tag" lang="en">wrong, twice</span><span class="tag" lang="zh">错了两次</span> <span lang="en">Compiler flags changed 159 of 242 outputs; local pair updates did not help weak scaling.</span><span lang="zh">换编译选项改变了 242 个输出里的 159 个；局部更新对弱扩展没有帮助。</span></td>
+          <td><span lang="en">Fixed point; a four-color collision order; cut the serial parts.</span><span lang="zh">定点数；四色碰撞顺序；削减串行部分。</span></td></tr>
+        <tr><td class="when"><span lang="en">late Nov., step 5</span><span lang="zh">11 月下旬，第 5 步</span></td>
+          <td><span lang="en">At game scale, collision is the whole story.</span><span lang="zh">到了对局规模，碰撞就是全部。</span></td>
+          <td><span lang="en">Collision is still 60–68%, but pathfinding returns: 32% at 12,800 units, and 136&nbsp;ms in the order loop.</span><span lang="zh">碰撞仍占 60–68%，但寻路回来了：12,800 个单位时 32%，下指令的 loop 136&nbsp;ms。</span></td>
+          <td><span lang="en">Answer the questions; final presentation Dec.&nbsp;3.</span><span lang="zh">回答问题；12 月 3 日期末展示。</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ================================================================== lessons #}
+<section class="chapter" id="lessons">
+  <h2><span class="secno">4</span><span lang="en">What we learned</span><span lang="zh">学到了什么</span></h2>
+  <ol class="lessons">
+    <li><b lang="en">A* is optimal only on the graph it is given.</b><b lang="zh">A* 只在给它的那张图上最优。</b> <span lang="en">The game's triangle graph gave a route 9.3% longer than a walkable alternative.</span><span lang="zh">游戏的三角形图给出的路线比一条可走的路线长 9.3%。</span></li>
+    <li><b lang="en">Where the time goes depends on whether search is reused.</b><b lang="zh">时间花在哪里，取决于搜索有没有被复用。</b> <span lang="en">The solver re-plans every step, so search is the cost; the game reuses corridors, so collision is.</span><span lang="zh">求解器每一步都重新规划，所以搜索是开销；游戏复用走廊，所以碰撞是开销。</span></li>
+    <li><b lang="en">Independent searches parallelize easily; shared work needs a new order first.</b><b lang="zh">互不相干的搜索容易并行；共享的工作要先换顺序。</b> <span lang="en">Batched guidance and the order loop scaled; global collision resolution did not, until its order changed.</span><span lang="zh">分批引导和下指令的 loop 都能扩展；全局碰撞解析不行，直到换了顺序。</span></li>
+    <li><b lang="en">Parallelism can change the result.</b><b lang="zh">并行可能改变结果。</b> <span lang="en">Make it thread-count independent first, then measure quality separately — done twice here.</span><span lang="zh">先让它与线程数无关，再单独衡量质量——这里做了两次。</span></li>
+    <li><b lang="en">Floating-point results are fragile.</b><b lang="zh">浮点结果很脆弱。</b> <span lang="en">Agreement across compilers and machines needed fixed point, which is also what the game uses.</span><span lang="zh">要在不同编译器、不同机器上一致，需要定点数——游戏自己用的也是定点数。</span></li>
+    <li><b lang="en">Measure before optimizing.</b><b lang="zh">先测量，再优化。</b> <span lang="en">The bottleneck moved twice, and came partly back at scale.</span><span lang="zh">瓶颈移动了两次，规模变大后又部分回来。</span></li>
+    <li><b lang="en">A black-box measurement needs a noise floor.</b><b lang="zh">黑盒测量需要噪声底。</b> <span lang="en">Without the game's own seed-to-seed variation there is no way to say a simulator is close enough.</span><span lang="zh">没有游戏自身换种子的差异作参照，就没法说模拟器“够准”。</span></li>
+  </ol>
+</section>
+
+{# ================================================================== code #}
+<section class="chapter" id="code">
+  <h2><span class="secno">5</span><span lang="en">The code</span><span lang="zh">代码</span></h2>
+  <p lang="en">One repository with three parts. The C++ simulator uses no third-party library (its JSON parser is hand-written) and builds with MSVC on Windows or with CMake on Linux (tested with GCC&nbsp;15). Source comments and the inner READMEs are in Chinese; the <a href="docs/en/">documentation</a> covers both languages.</p>
+  <p lang="zh">一个仓库，三个部分。C++ 模拟器不依赖任何第三方库（JSON 解析器是手写的），Windows 上用 MSVC 编译，Linux 上用 CMake（在 GCC&nbsp;15 上测过）。源码注释和各目录的 README 是中文；<a href="docs/zh/">文档</a>有中英两种语言。</p>
+  <dl class="tree wide">
+    <dt><a href="{{ tree }}/lg_lacam_parallel"><code>lg_lacam_parallel/</code></a></dt>
+    <dd><span lang="en">Part 1. Two patches against upstream LG at <code>ca70a63</code>: <a href="{{ blob }}/lg_lacam_parallel/lg-profiling.patch"><code>lg-profiling.patch</code></a> (timers only, {{ stats.patch_profiling }} lines) and <a href="{{ blob }}/lg_lacam_parallel/lg-parallel.patch"><code>lg-parallel.patch</code></a> (batched construction, unit test, benchmark script; {{ stats.patch_parallel }} lines). Profiling notes and the benchmark CSV.</span><span lang="zh">第一部分。针对上游 LG（<code>ca70a63</code>）的两个补丁：<a href="{{ blob }}/lg_lacam_parallel/lg-profiling.patch"><code>lg-profiling.patch</code></a>（只加计时，{{ stats.patch_profiling }} 行）和 <a href="{{ blob }}/lg_lacam_parallel/lg-parallel.patch"><code>lg-parallel.patch</code></a>（分批构造、单元测试、基准脚本，{{ stats.patch_parallel }} 行）。还有剖析笔记和基准 CSV。</span></dd>
+    <dt><a href="{{ tree }}/sc2_pathing/sim"><code>sc2_pathing/sim/</code></a></dt>
+    <dd><span lang="en">The Python reference simulator, {{ "{:,}".format(stats.py_sim[1]) }} lines: navigation mesh (CDT with exact integer predicates, jump-and-walk, triangle A*, funnel), pushing rules, terrain collision, scenario replay.</span><span lang="zh">Python 参照模拟器，{{ "{:,}".format(stats.py_sim[1]) }} 行：导航网格（精确整数谓词的 CDT、Jump and Walk、三角形 A*、漏斗）、推挤规则、地形碰撞、场景回放。</span></dd>
+    <dt><a href="{{ tree }}/sc2_pathing"><code>sc2_pathing/*.py</code></a></dt>
+    <dd><span lang="en">{{ stats.py_tools[0] }} scripts: in-game collection through the API, analysis, benchmarks, scenario export and port acceptance (<code>check_port.py</code>).</span><span lang="zh">{{ stats.py_tools[0] }} 个脚本：通过 API 在游戏里采集、分析、基准、场景导出和移植验收（<code>check_port.py</code>）。</span></dd>
+    <dt><a href="{{ tree }}/sc2_pathing/port_data"><code>sc2_pathing/port_data/</code></a></dt>
+    <dd><span lang="en">{{ stats.scenarios }} reference scenarios as language-independent JSON, plus every rule constant: the contract between the Python and C++ versions.</span><span lang="zh">{{ stats.scenarios }} 个对照场景（与语言无关的 JSON）和全部规则常数：Python 版和 C++ 版之间的约定。</span></dd>
+    <dt><a href="{{ tree }}/sim_cpp/src"><code>sim_cpp/src/</code></a></dt>
+    <dd><span lang="en">The floating-point port, {{ "{:,}".format(stats.cpp_float[1]) }} lines, bit-identical to Python: CPython's MT19937 and <code>heapq</code> reproduced, 256-bit integers for exact mesh predicates.</span><span lang="zh">浮点移植版，{{ "{:,}".format(stats.cpp_float[1]) }} 行，和 Python 逐位一致：照搬了 CPython 的 MT19937 和 <code>heapq</code>，导航网格的精确谓词用 256 位整数。</span></dd>
+    <dt><a href="{{ tree }}/sim_cpp/src/fx"><code>sim_cpp/src/fx/</code></a></dt>
+    <dd><span lang="en">The 1/4096 fixed-point version with deterministic OpenMP parallelism, {{ "{:,}".format(stats.cpp_fx[1]) }} lines: four-color collision order, two-level parallel stable counting sorts, local candidate-pair updates, a 64-byte hot-data array.</span><span lang="zh">1/4096 定点版和确定性 OpenMP 并行，{{ "{:,}".format(stats.cpp_fx[1]) }} 行：四色碰撞顺序、两级并行的稳定计数排序、候选对局部更新、每单位 64 字节的热数据数组。</span></dd>
+    <dt><a href="{{ tree }}/sim_cpp/tools"><code>sim_cpp/tools/</code></a>, <a href="{{ tree }}/sim_cpp/portable"><code>sim_cpp/portable/</code></a></dt>
+    <dd><span lang="en">Byte-for-byte comparison against reference SHA-256 manifests, ensemble comparison, OpenMP overhead and machine-limit probes; a Linux build and verification kit.</span><span lang="zh">对照参考 SHA-256 清单的逐字节比较、集合比较、OpenMP 开销和本机上限的小测试；Linux 编译与验证包。</span></dd>
+  </dl>
+
+  <h3 id="reproduce"><span lang="en">Reproduce a result</span><span lang="zh">复现一个结果</span></h3>
+  <p lang="en">Build the C++ simulator, run the 148 flat-map scenarios with the fixed-point, four-color parallel version, and compare every output file byte for byte with the reference hashes made on Windows. No game install and no recordings are needed.</p>
+  <p lang="zh">编译 C++ 模拟器，用定点、四色并行版跑 148 个平地场景，再把每个输出文件和在 Windows 上生成的参考哈希逐字节比较。不需要安装游戏，也不需要原始录像。</p>
+  <div class="tabs" data-tabs>
+    <div class="tab-list" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="win">Windows · MSVC</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="linux">Linux · CMake</button>
+    </div>
+    <div class="tab-panel" data-panel="win">
+      {{ cmd([
+        "git clone " ~ repo,
+        "cd cis5603",
+        "cmd /c sim_cpp\\build.bat",
+        "sim_cpp\\build\\sim_cpp.exe run sc2_pathing\\port_data\\scenarios --map Flat64 --out out_cpp\\fx --fixed --colored --threads 16 --par-min 0",
+        "py -3.12 sim_cpp\\tools\\check_hashes.py out_cpp\\fx sim_cpp\\portable\\reference\\scenarios_fx_colored.sha256",
+      ]) }}
+    </div>
+    <div class="tab-panel" data-panel="linux" hidden>
+      {{ cmd([
+        "git clone " ~ repo ~ " && cd cis5603",
+        "cmake -S sim_cpp -B sim_cpp/build-linux -DCMAKE_BUILD_TYPE=Release",
+        "cmake --build sim_cpp/build-linux -j",
+        "sim_cpp/build-linux/sim_cpp run sc2_pathing/port_data/scenarios --map Flat64 --out out_cpp/fx --fixed --colored --threads 16 --par-min 0",
+        "python3 sim_cpp/tools/check_hashes.py out_cpp/fx sim_cpp/portable/reference/scenarios_fx_colored.sha256",
+      ]) }}
+    </div>
+  </div>
+  <p lang="en">Change <code>--threads</code> and the hashes still match. The <a href="docs/en/quickstart.html">quick start</a> also covers the floating-point check, the benchmarks and the Part&nbsp;1 patches.</p>
+  <p lang="zh">改 <code>--threads</code>，哈希仍然一致。<a href="docs/zh/quickstart.html">快速上手</a>里还有浮点版检查、性能基准和第一部分补丁的用法。</p>
+  <div class="row">
+    <p lang="en"><b>Not in the repository:</b> map files and data exported from the game (walkable grids, navigation meshes, unit data); the raw in-game recordings, about 130&nbsp;MB, whose redistribution under Blizzard's terms has not been checked; and simulator outputs, which can be regenerated. Without the recordings, the game-versus-simulator comparison cannot be re-run; the hash check above does not need them.</p>
+    <p lang="zh"><b>仓库里没有的：</b>地图文件和从游戏导出的数据（可走网格、导航网格、单位数据）；原始游戏录像（约 130&nbsp;MB，是否允许按暴雪条款再分发尚未核实）；以及可以重新生成的模拟器输出。没有录像就不能重跑“游戏对模拟器”的比较；上面的哈希检查不需要它们。</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+{% block head_extra %}{% endblock %}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Where Does the Time Go When Many Agents Search?{% endblock %}</title>
+<meta name="description" content="Parallel local guidance in a MAPF solver and ground-unit movement in StarCraft II: profiling, a deterministic simulator, a fixed-point C++ port and thread-count-independent parallelism. CIS 5603 course project.">
+<meta name="author" content="Yihai Li">
+<link rel="canonical" href="{{ site }}/{% block path %}{% endblock %}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Where Does the Time Go When Many Agents Search?">
+<meta property="og:description" content="Profiling and parallelizing many small searches: a MAPF solver and StarCraft II, measured as a black box and rebuilt as a deterministic simulator.">
+<meta property="og:url" content="{{ site }}/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>
+  // Choose the language before the first paint: ?lang= > saved choice > browser language.
+  (function () {
+    var q = new URLSearchParams(location.search).get("lang");
+    var saved = null;
+    try { saved = localStorage.getItem("lang"); } catch (e) {}
+    var lang = q || saved || ((navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en");
+    if (lang !== "zh") lang = "en";
+    document.documentElement.setAttribute("data-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="assets/style.css?v={{ asset_v }}">
+</head>
+<body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="zh">跳到正文</span></a>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./#top"><span class="brand-code">cis5603</span><span class="brand-sep">/</span><span lang="en">where the time goes</span><span lang="zh">时间花在哪里</span></a>
+    <nav class="nav" aria-label="Sections">
+      {% block nav %}{% endblock %}
+      <a class="ext" href="docs/en/" lang="en">Docs</a><a class="ext" href="docs/zh/" lang="zh">文档</a>
+      <a class="ext" href="{{ repo }}">GitHub</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language / 语言">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">/</span><button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <p lang="en">Yihai Li · CIS 5603 Artificial Intelligence, Temple University, Fall 2026. Code and result files under the <a href="{{ blob }}/LICENSE">MIT License</a>; the patches in <code>lg_lacam_parallel/</code> modify the upstream LG code (MIT, © 2025 AIST).</p>
+    <p lang="zh">Yihai Li · CIS 5603 人工智能，天普大学，2026 年秋季。代码和结果文件采用 <a href="{{ blob }}/LICENSE">MIT 许可证</a>；<code>lg_lacam_parallel/</code> 里的补丁修改的是上游 LG 代码（MIT，© 2025 AIST）。</p>
+    <p lang="en">StarCraft II is a trademark of Blizzard Entertainment, Inc. This project is not affiliated with or endorsed by Blizzard.</p>
+    <p lang="zh">StarCraft II（星际争霸 II）是 Blizzard Entertainment, Inc. 的商标。本项目与暴雪没有关联，也未获其认可。</p>
+    <p class="build" lang="en">Figures and code excerpts on this page are generated from the repository at commit <a href="{{ repo }}/commit/{{ ref }}"><code>{{ short_ref }}</code></a> ({{ built }}).</p>
+    <p class="build" lang="zh">本页的图和代码摘录在构建时由仓库内容生成，对应提交 <a href="{{ repo }}/commit/{{ ref }}"><code>{{ short_ref }}</code></a>（{{ built }}）。</p>
+  </div>
+</footer>
+<script src="assets/site.js?v={{ asset_v }}" defer></script>
+<script src="assets/anim.js?v={{ asset_v }}" defer></script>
+</body>
+</html>
