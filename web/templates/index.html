@@ -30,8 +30,8 @@
       </span>
     </div>
     <figcaption>
-      <span lang="en">Drawn while this page was built, by the project's own <a href="{{ blob }}/sc2_pathing/sim/navmesh.py"><code>sim/navmesh.py</code></a> on a small synthetic map. Left, the trip as 8-connected grid A* over {{ nav.cells }} walkable cells. Right, the same trip as the game plans it: A* over {{ nav.triangles }} triangles returns a corridor (shaded), and a funnel shrunk by the unit radius turns it into straight segments. The animation replays both searches at the same rate, one node per step, in the order each A* takes them from its queue.</span>
-      <span lang="zh">本页构建时由项目自己的 <a href="{{ blob }}/sc2_pathing/sim/navmesh.py"><code>sim/navmesh.py</code></a> 在一张小的合成地图上画出。左：8 连通网格上的 A*，{{ nav.cells }} 个可走格子。右：游戏的做法——在 {{ nav.triangles }} 个三角形上跑 A*，得到一条三角形走廊（阴影），再用按单位半径收缩的漏斗拉成直线段。动画以相同的速度、每步一个节点，按各自 A* 从队列里取出的顺序重放两次搜索。</span>
+      <span lang="en">Drawn while this page was built, by the project's own <a href="{{ blob }}/sc2_pathing/sim/navmesh.py"><code>sim/navmesh.py</code></a> on a small synthetic map. Left, the trip as 8-connected grid A* over {{ nav.cells }} walkable cells. Right, the same trip as the game plans it: A* over {{ nav.triangles }} triangles returns a corridor (shaded), and a funnel shrunk by the unit radius turns it into straight segments. The animation replays each search on its own loop, one node per step, in the order its A* takes the nodes from its queue; the triangle search steps more slowly, and the counters below give the node counts.</span>
+      <span lang="zh">本页构建时由项目自己的 <a href="{{ blob }}/sc2_pathing/sim/navmesh.py"><code>sim/navmesh.py</code></a> 在一张小的合成地图上画出。左：8 连通网格上的 A*，{{ nav.cells }} 个可走格子。右：游戏的做法——在 {{ nav.triangles }} 个三角形上跑 A*，得到一条三角形走廊（阴影），再用按单位半径收缩的漏斗拉成直线段。动画分别循环重放两次搜索，每步一个节点，按各自 A* 从队列里取出的顺序；三角形那边放得更慢，节点数看图下的计数。</span>
     </figcaption>
   </figure>
 </section>

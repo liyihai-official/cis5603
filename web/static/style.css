@@ -231,11 +231,12 @@ svg.navmesh .search-layer .visited { stroke: none; }
 svg.navmesh .search-layer[data-panel="grid"] .visited { fill: var(--c-verm); fill-opacity: 0.2; }
 svg.navmesh .search-layer[data-panel="mesh"] .visited { fill: var(--c-blue); fill-opacity: 0.16; stroke: var(--c-blue); stroke-opacity: 0.5; stroke-width: 1; }
 svg.navmesh .route, svg.navmesh .tri.corridor { transition: opacity 0.5s ease, fill-opacity 0.5s ease; }
-svg.navmesh.searching .tri.corridor { fill-opacity: 0; }
-svg.navmesh.searching .route { opacity: 0; }
-svg.navmesh.searching.grid-done .grid-route { opacity: 1; }
-svg.navmesh.searching.mesh-done .mesh-route { opacity: 1; }
-svg.navmesh.searching.mesh-done .tri.corridor { fill-opacity: 0.24; }
+svg.navmesh.searching-grid .grid-route { opacity: 0; }
+svg.navmesh.searching-mesh .mesh-route { opacity: 0; }
+svg.navmesh.searching-mesh .tri.corridor { fill-opacity: 0; }
+svg.navmesh.searching-grid.grid-done .grid-route { opacity: 1; }
+svg.navmesh.searching-mesh.mesh-done .mesh-route { opacity: 1; }
+svg.navmesh.searching-mesh.mesh-done .tri.corridor { fill-opacity: 0.24; }
 
 .replay { margin-top: 1.6rem; }
 .replay-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }

@@ -21,9 +21,10 @@
       grid: svg.querySelector('.search-layer[data-panel="grid"]'),
       mesh: svg.querySelector('.search-layer[data-panel="mesh"]')
     };
-    var STEP_MS = 75, HOLD_MS = 2600;      // one node per step; show the finished searches, then start over
-    var n = Math.max(data.grid.length, data.mesh.length);
-    var k = 0, timer = null, playing = false, userPaused = false, visible = false;
+    // Each panel loops on its own: expand one node per step, show the finished search, start over.
+    // The triangle search has far fewer nodes, so it steps more slowly to stay readable; the counters
+    // under the figure give the node counts.
+    var playing = false, userPaused = false, visible = false;
 
     function setCount(panel, v) {
       document.querySelectorAll('[data-count="' + panel + '"]').forEach(function (el) { el.textContent = v; });
@@ -41,29 +42,35 @@
       p.setAttribute("class", "visited");
       layers.mesh.appendChild(p);
     }
-    function reset() {
-      k = 0;
-      layers.grid.textContent = "";
-      layers.mesh.textContent = "";
-      svg.classList.add("searching");
-      svg.classList.remove("grid-done", "mesh-done");
-      setCount("grid", 0);
-      setCount("mesh", 0);
-    }
-    function step() {
-      timer = null;
-      if (!playing) return;
-      if (k >= n) {                           // the hold at the end is over: start again
-        reset();
-      } else {
-        if (k < data.grid.length) { addCell(k); setCount("grid", k + 1); }
-        if (k < data.mesh.length) { addTri(k); setCount("mesh", k + 1); }
-        if (k === data.mesh.length - 1) svg.classList.add("mesh-done");
-        if (k === data.grid.length - 1) svg.classList.add("grid-done");
-        k += 1;
+
+    function runner(panel, nodes, add, stepMs, holdMs) {
+      var k = 0, timer = null;
+      function reset() {
+        k = 0;
+        layers[panel].textContent = "";
+        svg.classList.add("searching-" + panel);
+        svg.classList.remove(panel + "-done");
+        setCount(panel, 0);
       }
-      timer = setTimeout(step, k >= n ? HOLD_MS : STEP_MS);
+      function step() {
+        timer = null;
+        if (!playing) return;
+        if (k >= nodes.length) reset();       // the hold at the end is over: start again
+        else {
+          add(k);
+          k += 1;
+          setCount(panel, k);
+          if (k === nodes.length) svg.classList.add(panel + "-done");
+        }
+        timer = setTimeout(step, k >= nodes.length ? holdMs : stepMs);
+      }
+      return {
+        start: function () { if (!svg.classList.contains("searching-" + panel)) reset(); step(); },
+        stop: function () { clearTimeout(timer); timer = null; }
+      };
     }
+    var runners = [runner("grid", data.grid, addCell, 75, 1800), runner("mesh", data.mesh, addTri, 280, 1400)];
+
     function label() {
       btn.innerHTML = playing
         ? '❚❚ <span lang="en">Pause</span><span lang="zh">暂停</span>'
@@ -72,12 +79,7 @@
     function setPlaying(p) {
       if (p === playing) return;
       playing = p;
-      clearTimeout(timer);
-      timer = null;
-      if (p) {
-        if (!svg.classList.contains("searching")) reset();
-        step();
-      }
+      runners.forEach(function (r) { r.stop(); if (p) r.start(); });
       label();
     }
     btn.addEventListener("click", function () {
